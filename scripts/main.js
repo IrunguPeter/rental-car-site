@@ -84,40 +84,83 @@
   function buildCard(vehicle) {
     const type = normalizeType(vehicle.type);
     const meta = metaFor(type);
+    const vehicleName = String(vehicle.name || "Vehicle");
     const priceLabel = formatPrice(vehicle.price);
     const article = document.createElement("article");
     article.className = "car-card reveal";
     article.dataset.card = type;
-    article.dataset.name = vehicle.name;
+    article.dataset.name = vehicleName;
 
-    const specsHtml = Object.entries(meta.specs)
-      .map(([label, value]) =>
-        '<div class="spec"><span class="spec-label">' + label + "</span><strong>" + value + "</strong></div>"
-      )
-      .join("");
+    const cardImg = document.createElement("div");
+    cardImg.className = "card-img";
+    const img = document.createElement("img");
+    img.src = meta.image;
+    img.alt = vehicleName;
+    img.width = 1200;
+    img.height = 825;
+    img.loading = "lazy";
+    const badge = document.createElement("span");
+    badge.className = "card-badge";
+    badge.textContent = meta.tag;
+    cardImg.append(img, badge);
 
-    const featuresHtml = meta.features
-      .map((f) => "<li>" + f + "</li>")
-      .join("");
+    const cardBody = document.createElement("div");
+    cardBody.className = "card-body";
+    const title = document.createElement("h3");
+    title.textContent = vehicleName;
 
-    article.innerHTML =
-      '<div class="card-img">' +
-        '<img src="' + meta.image + '" alt="' + vehicle.name + '" width="1200" height="825" loading="lazy" />' +
-        '<span class="card-badge">' + meta.tag + "</span>" +
-      "</div>" +
-      '<div class="card-body">' +
-        "<h3>" + vehicle.name + "</h3>" +
-        '<p class="card-price">' + priceLabel + ' <span class="card-price-unit">/ day</span></p>' +
-        '<ul class="card-features">' + featuresHtml + "</ul>" +
-        '<div class="card-details">' +
-          '<div class="card-details-specs">' + specsHtml + "</div>" +
-          '<p class="card-details-text">' + meta.blurb + "</p>" +
-        "</div>" +
-        '<div class="card-actions">' +
-          '<button class="card-toggle" type="button">Details</button>' +
-          '<a class="card-rent btn btn-primary" href="#contact" data-car="' + vehicle.name + '" data-price="' + priceLabel + '">Rent this car</a>' +
-        "</div>" +
-      "</div>";
+    const price = document.createElement("p");
+    price.className = "card-price";
+    price.textContent = priceLabel + " ";
+    const priceUnit = document.createElement("span");
+    priceUnit.className = "card-price-unit";
+    priceUnit.textContent = "/ day";
+    price.appendChild(priceUnit);
+
+    const featuresList = document.createElement("ul");
+    featuresList.className = "card-features";
+    meta.features.forEach((f) => {
+      const li = document.createElement("li");
+      li.textContent = f;
+      featuresList.appendChild(li);
+    });
+
+    const details = document.createElement("div");
+    details.className = "card-details";
+    const specsGrid = document.createElement("div");
+    specsGrid.className = "card-details-specs";
+    Object.entries(meta.specs).forEach(([label, value]) => {
+      const spec = document.createElement("div");
+      spec.className = "spec";
+      const specLabel = document.createElement("span");
+      specLabel.className = "spec-label";
+      specLabel.textContent = label;
+      const specVal = document.createElement("strong");
+      specVal.textContent = value;
+      spec.append(specLabel, specVal);
+      specsGrid.appendChild(spec);
+    });
+    const blurb = document.createElement("p");
+    blurb.className = "card-details-text";
+    blurb.textContent = meta.blurb;
+    details.append(specsGrid, blurb);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+    const toggleBtn = document.createElement("button");
+    toggleBtn.className = "card-toggle";
+    toggleBtn.type = "button";
+    toggleBtn.textContent = "Details";
+    const rentLink = document.createElement("a");
+    rentLink.className = "card-rent btn btn-primary";
+    rentLink.href = "#contact";
+    rentLink.dataset.car = vehicleName;
+    rentLink.dataset.price = priceLabel;
+    rentLink.textContent = "Rent this car";
+    actions.append(toggleBtn, rentLink);
+
+    cardBody.append(title, price, featuresList, details, actions);
+    article.append(cardImg, cardBody);
 
     return article;
   }
@@ -195,7 +238,7 @@
       if (!response.ok) throw new Error("Fleet unavailable");
       const rows = await response.json();
       const available = (Array.isArray(rows) ? rows : []).filter(
-        (v) => String(v.status || "available").toLowerCase() !== "unavailable"
+        (v) => !["archived", "unavailable"].includes(String(v.status || "available").toLowerCase())
       );
       if (!available.length) throw new Error("Empty fleet");
       renderFleet(available);
@@ -268,7 +311,11 @@
       e.preventDefault();
       const pickup = byId("pickup").value.trim();
       const ret = byId("return").value.trim();
-      const location = byId("location").value;
+      const locationEl = byId("location");
+      const location = locationEl.value;
+      const locationLabel = locationEl.selectedOptions && locationEl.selectedOptions[0]
+        ? locationEl.selectedOptions[0].textContent
+        : location;
       const carType = normalizeType(byId("carType").value || "all");
 
       if (!pickup || !ret) {
@@ -308,7 +355,7 @@
           " to " +
           ret +
           " in " +
-          location +
+          locationLabel +
           "."
       );
       toast("Showing " + (carType === "all" ? "available" : carType) + " cars for your dates.");

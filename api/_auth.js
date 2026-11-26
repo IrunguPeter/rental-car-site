@@ -36,7 +36,8 @@ export function requestMeta(req) {
   const ip = forwarded || String(req.headers['x-real-ip'] || '') || 'unknown';
   const userAgent = String(req.headers['user-agent'] || '').slice(0, 300);
   const host = String(req.headers.host || '');
-  const proto = String(req.headers['x-forwarded-proto'] || (host.includes('localhost') ? 'http' : 'https'));
+  const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host);
+  const proto = String(req.headers['x-forwarded-proto'] || (isLocalHost ? 'http' : 'https'));
   const origin = `${proto.split(',')[0].trim()}://${host}`;
   return { ip, userAgent, origin };
 }
@@ -170,7 +171,7 @@ export async function checkLoginAllowed(email, ip) {
         'UPDATE admin_users SET locked_until = NOW() + INTERVAL \'30 minutes\' WHERE lower(email) = $1',
         [email]
       );
-      return { allowed: false, retryAfter: WINDOW_MINUTES * 60 };
+      return { allowed: false, retryAfter: LOCK_MINUTES * 60 };
     }
 
     return { allowed: true };

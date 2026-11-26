@@ -1,6 +1,7 @@
 {
   "name": "rental-car-site",
   "version": "1.0.0",
+  "type": "module",
   "description": "Aurora Car Rental Nairobi - static site with Vercel Postgres backend",
   "main": "index.html",
   "scripts": {

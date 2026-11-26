@@ -255,8 +255,9 @@
   }
   function todayStr() { return toISOLocal(new Date()); }
   function parseDate(s) {
-    const parts = String(s || "").split("-").map(Number);
-    const d = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "").trim());
+    if (!match) return null;
+    const d = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
     return isNaN(d) ? null : d;
   }
   function fmtDate(s) {
@@ -274,16 +275,22 @@
     if (!a || !b) return 0;
     return Math.round((b - a) / 86400000) + 1;
   }
+  function isBookingClosed(b) {
+    return !b || b.status === "cancelled" || b.status === "completed";
+  }
   function isActive(b) {
-    if (!b) return false;
+    if (isBookingClosed(b)) return false;
     const today = parseDate(todayStr());
-    return !!today && !!parseDate(b.start_date) && !!parseDate(b.end_date) && parseDate(b.start_date) <= today && today <= parseDate(b.end_date);
+    const start = parseDate(b.start_date);
+    const end = parseDate(b.end_date);
+    return !!today && !!start && !!end && start <= today && today <= end;
   }
   function bookingDisplayStatus(b) {
+    if (b && b.status === "cancelled") return "Cancelled";
     if (isActive(b)) return "Active";
     const end = parseDate(b.end_date);
     const today = parseDate(todayStr());
-    if (end && today && end < today) return "Completed";
+    if ((b && b.status === "completed") || (end && today && end < today)) return "Completed";
     return "Upcoming";
   }
   function invoiceStatusLabel(inv) {
@@ -312,7 +319,8 @@
     if (v.status === "archived") return { label: "Archived", badge: "archived", note: "Hidden from the rental fleet." };
     const active = bookings.find((b) => Number(b.vehicle_id) === Number(v.id) && isActive(b));
     if (active) return { label: "Rented", badge: "rented", note: "Rented until " + fmtDate(active.end_date) };
-    const upcoming = bookings.find((b) => Number(b.vehicle_id) === Number(v.id) && parseDate(b.start_date) > parseDate(todayStr()));
+    const today = parseDate(todayStr());
+    const upcoming = bookings.find((b) => !isBookingClosed(b) && Number(b.vehicle_id) === Number(v.id) && parseDate(b.start_date) > today);
     if (upcoming) return { label: "Upcoming", badge: "upcoming", note: "Booked from " + fmtDate(upcoming.start_date) };
     return { label: "Available", badge: "available", note: "Ready for new bookings" };
   }
@@ -370,13 +378,14 @@
     const card = document.createElement("article");
     card.className = "vehicle-card";
 
+    const typeName = String(v.type || "Economy");
     const imgWrap = document.createElement("div");
     imgWrap.className = "vehicle-card-image";
     const ph = document.createElement("div");
-    ph.className = "vehicle-placeholder card-img card-img--" + v.type.toLowerCase();
+    ph.className = "vehicle-placeholder card-img card-img--" + typeName.toLowerCase();
     const span = document.createElement("span");
     span.className = "car-glyph";
-    span.textContent = GLYPH[v.type] || "🚗";
+    span.textContent = GLYPH[typeName] || "🚗";
     ph.appendChild(span);
     imgWrap.appendChild(ph);
 
@@ -560,9 +569,10 @@
   }
 
   async function toggleSettled(inv) {
+    const nextStatus = inv.status === "settled" ? "pending" : "settled";
     try {
-      await updateInvoice(inv.id, { status: inv.status === 'settled' ? 'pending' : 'settled' });
-      toast("Invoice " + (inv.status === 'settled' ? 'marked unsettled.' : 'marked settled.'));
+      await updateInvoice(inv.id, { status: nextStatus });
+      toast("Invoice " + (nextStatus === "settled" ? "marked settled." : "marked unsettled."));
       renderAll();
     } catch (err) {
       toast(err.message);
@@ -591,12 +601,56 @@
     });
   }
 
+  function renderUtilization() {
+    const list = byId("utilization-list");
+    if (!list) return;
+    list.innerHTML = "";
+    const extraTypes = vehicles
+      .map((v) => v.type)
+      .filter((t) => t && !TYPE_ORDER.includes(t));
+    const types = [...TYPE_ORDER, ...new Set(extraTypes)];
+
+    types.forEach((type) => {
+      const ofType = vehicles.filter((v) => v.type === type && v.status !== "archived");
+      const rented = ofType.filter((v) => vehicleStatus(v).label === "Rented").length;
+      const pct = ofType.length ? Math.round((rented / ofType.length) * 100) : 0;
+
+      const item = document.createElement("div");
+      item.className = "util-item";
+
+      const head = document.createElement("div");
+      head.className = "util-head";
+      const name = document.createElement("span");
+      name.className = "util-name";
+      name.textContent = type;
+      const num = document.createElement("span");
+      num.className = "util-num";
+      num.textContent = rented + " / " + ofType.length + " ";
+      const pctEl = document.createElement("span");
+      pctEl.className = "util-pct";
+      pctEl.textContent = "(" + pct + "%)";
+      num.appendChild(pctEl);
+      head.append(name, num);
+
+      const bar = document.createElement("div");
+      bar.className = "util-bar";
+      const fill = document.createElement("div");
+      fill.className = "util-fill";
+      fill.style.width = pct + "%";
+      bar.appendChild(fill);
+
+      item.append(head, bar);
+      list.appendChild(item);
+    });
+  }
+
   function renderAll() {
     renderStats();
     renderVehicleGrid();
     renderBookingVehicleOptions();
     renderInvoiceBookingOptions();
     renderBookings();
+    renderUtilization();
     renderInvoices();
   }
 
@@ -769,7 +823,7 @@
     const startDate = parseDate(start), endDate = parseDate(end), today = parseDate(todayStr());
     if (!startDate || !endDate) { toast("Invalid dates."); return; }
     if (endDate < today) { toast("The return date is in the past."); return; }
-    if (startDate > endDate) { toast("The start date must be before the return date."); return; }
+    if (startDate >= endDate) { toast("The return date must be after the start date."); return; }
 
     const vehicle = vehicles.find((v) => Number(v.id) === Number(vehicleId));
     if (!vehicle) { toast("Choose a valid vehicle."); return; }
