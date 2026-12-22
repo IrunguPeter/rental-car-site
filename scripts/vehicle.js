@@ -509,5 +509,50 @@
     renderVehicle(vehicle, params);
   }
 
+  // ---------- Custom cursor follower ----------
+  (function initCursor() {
+    const dot = document.querySelector(".cursor-dot");
+    const outline = document.querySelector(".cursor-outline");
+    if (!dot || !outline) return;
+
+    let mouse = { x: 0, y: 0 };
+    let pos = { x: 0, y: 0 };
+    let speed = 0.18;
+
+    const hoverables = document.querySelectorAll(
+      "a, button, .filter-chip, .car-card, .card-toggle, .card-rent, input, select, textarea"
+    );
+
+    function setCursorPosition(el, x, y) {
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      setCursorPosition(dot, mouse.x, mouse.y);
+    });
+
+    function animate() {
+      const dx = mouse.x - pos.x;
+      const dy = mouse.y - pos.y;
+      pos.x += dx * speed;
+      pos.y += dy * speed;
+      setCursorPosition(outline, pos.x, pos.y);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    hoverables.forEach((el) => {
+      el.addEventListener("mouseenter", () => {
+        document.body.classList.add("cursor-hover");
+      });
+      el.addEventListener("mouseleave", () => {
+        document.body.classList.remove("cursor-hover");
+      });
+    });
+  })();
+
   loadVehicle();
 })();
