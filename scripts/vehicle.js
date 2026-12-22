@@ -488,6 +488,39 @@
     renderVehicle(vehicle, params);
   }
 
+  // ---------- Mobile nav ----------
+  (function initMobileNav() {
+    const hamburger = byId("hamburger");
+    const mobileNav = byId("mobile-nav");
+    if (!hamburger || !mobileNav) return;
+
+    const close = () => {
+      mobileNav.classList.remove("open");
+      hamburger.setAttribute("aria-expanded", "false");
+      hamburger.setAttribute("aria-label", "Open menu");
+      mobileNav.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("nav-open");
+    };
+    const toggle = () => {
+      const open = mobileNav.classList.toggle("open");
+      hamburger.setAttribute("aria-expanded", open ? "true" : "false");
+      hamburger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      mobileNav.setAttribute("aria-hidden", open ? "false" : "true");
+      document.body.classList.toggle("nav-open", open);
+    };
+
+    hamburger.addEventListener("click", toggle);
+    document.addEventListener("click", (e) => {
+      if (mobileNav.classList.contains("open") && !hamburger.contains(e.target) && !mobileNav.contains(e.target)) {
+        close();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+    mobileNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+  })();
+
   // ---------- Custom cursor follower ----------
   (function initCursor() {
     const dot = document.querySelector(".cursor-dot");

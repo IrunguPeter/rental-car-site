@@ -34,8 +34,9 @@ The site follows the Nairobi dusk design in commit `532a3c7`: full-bleed vehicle
 ## Layout
 
 - Centered container: `min(1120px, calc(100% - 2rem))`
-- Header height: 72px; anchored sections account for the sticky header.
+- Header height: 72px desktop / 60px mobile; anchored sections account for the sticky header.
 - Breakpoints: 980px for tablet layout, 700px for mobile navigation and the fixed booking bar.
+- Mobile: full-viewport hero with bottom-weighted navy veil, scrollable fleet filter chips, stacked card CTAs, notch-safe fixed Call/WhatsApp/Fleet bar, and a full-screen mobile menu.
 - The hero is photo-led; the search panel overlaps its lower edge. Fleet and process sections use open layouts rather than nested cards.
 
 ## Homepage
