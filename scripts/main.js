@@ -3,37 +3,40 @@
 
   const byId = (id) => document.getElementById(id);
 
+  const VEHICLE_IMAGES = {
+    "toyota-vitz": "assets/toyota-vitz.webp",
+    "nissan-tiida": "assets/nissan-tiida.webp",
+    "toyota-rav4": "assets/toyota-rav4.webp",
+    "toyota-prado": "assets/toyota-prado.webp",
+    "toyota-hiace": "assets/toyota-vitz.webp"
+  };
+
   const TYPE_META = {
     economy: {
-      image: "assets/fleet-economy.jpg",
       tag: "City runs",
       features: ["Air conditioning", "Easy to park", "Fuel efficient", "Free fuel policy"],
       specs: { Passengers: "4", Luggage: "3 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "A fuel-efficient pick for Nairobi city runs, quick errands and everyday commutes."
     },
     midsize: {
-      image: "assets/fleet-midsize.jpg",
       tag: "Cruising comfort",
       features: ["Roomy cabin and trunk", "Automatic transmission", "Bluetooth audio", "Free fuel policy"],
       specs: { Passengers: "5", Luggage: "4 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "Solid for couples, friends or small families — passenger room and a trunk that holds your gear."
     },
     suv: {
-      image: "assets/fleet-suv.jpg",
       tag: "Upcountry ready",
       features: ["High clearance", "Roof rails", "Extra cargo room", "Free fuel policy"],
       specs: { Passengers: "5", Luggage: "6 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "Taller ride height for rougher roads. Great for family trips and mountain getaways."
     },
     luxury: {
-      image: "assets/fleet-luxury.jpg",
       tag: "Premium ride",
       features: ["Premium interior", "Premium sound", "Driver assistance", "Climate control"],
       specs: { Passengers: "4", Luggage: "5 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "Refined materials and comfort features that make every mile feel effortless."
     },
     minivan: {
-      image: "assets/fleet-minivan.jpg",
       tag: "Group travel",
       features: ["Seats up to 7", "Sliding side doors", "ISOFIX anchors", "USB charging"],
       specs: { Passengers: "7", Luggage: "8 bags", Transmission: "Automatic", Mileage: "Unlimited" },
@@ -89,7 +92,9 @@
     const type = normalizeType(vehicle.type);
     const meta = metaFor(type);
     const vehicleName = String(vehicle.name || "Vehicle");
+    const vehicleSlug = slugify(vehicleName);
     const priceLabel = formatPrice(vehicle.price);
+    const cardImage = VEHICLE_IMAGES[vehicleSlug] || meta.image || "assets/fleet-suv.jpg";
     const article = document.createElement("article");
     article.className = "car-card reveal";
     article.dataset.card = type;
@@ -98,7 +103,7 @@
     const cardImg = document.createElement("div");
     cardImg.className = "card-img";
     const img = document.createElement("img");
-    img.src = meta.image;
+    img.src = cardImage;
     img.alt = vehicleName;
     img.width = 1200;
     img.height = 825;
@@ -157,10 +162,10 @@
     toggleBtn.textContent = "Details";
     const rentLink = document.createElement("a");
     rentLink.className = "card-rent btn btn-primary";
-    rentLink.href = "/vehicles/" + slugify(vehicleName);
+    rentLink.href = "vehicle.html?id=" + vehicleSlug;
     rentLink.dataset.car = vehicleName;
     rentLink.dataset.price = priceLabel;
-    rentLink.textContent = "Check availability";
+    rentLink.textContent = "Check Availability on WhatsApp";
     actions.append(toggleBtn, rentLink);
 
     cardBody.append(title, price, featuresList, details, actions);
@@ -181,10 +186,41 @@
     });
 
     root.querySelectorAll(".card-rent").forEach((link) => {
-      link.addEventListener("click", () => {
+      link.addEventListener("click", (e) => {
         const car = link.getAttribute("data-car") || "vehicle";
-        const message = "Hi, I’m interested in the " + car + " for [dates]. Kindly confirm if it’s available. Pickup location: [location].";
-        link.href = "/vehicles/" + slugify(car);
+        const pickup = byId("pickup") ? byId("pickup").value.trim() : "";
+        const ret = byId("return") ? byId("return").value.trim() : "";
+        const locationEl = byId("location");
+        const location = locationEl ? locationEl.value : "";
+
+        const locationLabels = {
+          jkia: "JKIA Airport",
+          wilson: "Wilson Airport",
+          westlands: "Westlands",
+          cbd: "Nairobi CBD",
+          karen: "Karen",
+          eastleigh: "Eastleigh"
+        };
+        const locationLabel = location ? (locationLabels[location] || location) : "";
+
+        const parts = ["Hi, I’m interested in the " + car + "."];
+        if (pickup || ret) {
+          parts.push("Dates: " + (pickup || "—") + " to " + (ret || "—") + ".");
+        }
+        if (locationLabel) {
+          parts.push("Pickup: " + locationLabel + ".");
+        }
+        parts.push("Kindly confirm if it’s still available before I proceed. Thank you!");
+        const message = parts.join(" ");
+
+        const href = link.getAttribute("href") || ("vehicle.html?id=" + slugify(car));
+        const qs = [];
+        if (pickup) qs.push("pickup=" + encodeURIComponent(pickup));
+        if (ret) qs.push("return=" + encodeURIComponent(ret));
+        if (location) qs.push("location=" + encodeURIComponent(location));
+        const finalHref = href + (href.includes("?") ? "&" : "?") + qs.join("&");
+        link.href = finalHref;
+
         link.setAttribute("aria-label", "Check availability for " + car + " on WhatsApp");
         link.dataset.message = message;
       });

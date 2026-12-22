@@ -1,57 +1,476 @@
 (function () {
   "use strict";
 
-  const TYPE_META = {
-    economy: { image: "/assets/fleet-economy.jpg", tag: "City runs", blurb: "A fuel-efficient pick for Nairobi city runs, quick errands and everyday commutes.", specs: { Passengers: "4", Luggage: "3 bags", Transmission: "Automatic", Mileage: "Unlimited" } },
-    midsize: { image: "/assets/fleet-midsize.jpg", tag: "Cruising comfort", blurb: "Solid for couples, friends or small families — passenger room and a trunk that holds your gear.", specs: { Passengers: "5", Luggage: "4 bags", Transmission: "Automatic", Mileage: "Unlimited" } },
-    suv: { image: "/assets/fleet-suv.jpg", tag: "Upcountry ready", blurb: "Taller ride height for rougher roads. Great for family trips and mountain getaways.", specs: { Passengers: "5", Luggage: "6 bags", Transmission: "Automatic", Mileage: "Unlimited" } },
-    luxury: { image: "/assets/fleet-luxury.jpg", tag: "Premium ride", blurb: "Refined materials and comfort features that make every mile feel effortless.", specs: { Passengers: "4", Luggage: "5 bags", Transmission: "Automatic", Mileage: "Unlimited" } },
-    minivan: { image: "/assets/fleet-minivan.jpg", tag: "Group travel", blurb: "Roomy family option with easy loading — ideal for groups and airport transfers.", specs: { Passengers: "7", Luggage: "8 bags", Transmission: "Automatic", Mileage: "Unlimited" } }
+  const byId = (id) => document.getElementById(id);
+
+  // Rich content for each vehicle (images, features, specs, blurb)
+  // Keyed by slug. Falls back to type-based meta if slug not found.
+  const VEHICLE_DATA = {
+    "toyota-vitz": {
+      name: "Toyota Vitz",
+      type: "Economy",
+      tag: "Nairobi city runs",
+      image: "assets/toyota-vitz.webp",
+      images: [
+        "assets/toyota-vitz.webp",
+        "assets/toyota-vitz.webp",
+        "assets/toyota-vitz.webp"
+      ],
+      features: [
+        "Air conditioning & heating",
+        "Centre armrest with cup holder",
+        "Split-folding rear seat",
+        "Two key fobs",
+        "Free fuel policy"
+      ],
+      specs: {
+        Passengers: "4",
+        Luggage: "3 bags",
+        Transmission: "Automatic",
+        Mileage: "Unlimited",
+        "Seat positions": "2"
+      },
+      blurb: "A fuel-efficient pick for Nairobi city runs, quick errands and everyday commutes. Easy to park and great on fuel."
+    },
+    "nissan-tiida": {
+      name: "Nissan Tiida",
+      type: "Midsize",
+      tag: "Cruising comfort",
+      image: "assets/nissan-tiida.webp",
+      images: [
+        "assets/nissan-tiida.webp",
+        "assets/nissan-tiida.webp",
+        "assets/nissan-tiida.webp"
+      ],
+      features: [
+        "More roomy cabin and trunk",
+        "Automatic transmission",
+        "Sunroof",
+        "Bluetooth audio with USB ports",
+        "Free fuel policy"
+      ],
+      specs: {
+        Passengers: "5",
+        Luggage: "4 bags",
+        Transmission: "Automatic",
+        Mileage: "Unlimited",
+        "Seat positions": "4"
+      },
+      blurb: "A solid choice for couples, friends or small families traveling together — plenty of passenger room and a trunk that holds your gear without a struggle."
+    },
+    "toyota-rav4": {
+      name: "Toyota RAV4",
+      type: "SUV",
+      tag: "Upcountry and safari ready",
+      image: "assets/toyota-rav4.webp",
+      images: [
+        "assets/toyota-rav4.webp",
+        "assets/toyota-rav4.webp",
+        "assets/toyota-rav4.webp"
+      ],
+      features: [
+        "High clearance, off-road capable",
+        "Roof rails with cargo boxes",
+        "Terrain assist mode",
+        "More cargo room than a sedan",
+        "Free fuel policy"
+      ],
+      specs: {
+        Passengers: "5",
+        Luggage: "6 bags",
+        Transmission: "Automatic",
+        Mileage: "Unlimited",
+        "Seat positions": "4"
+      },
+      blurb: "Taller ride height and bigger wheels handle rougher roads with ease, and the extra cargo room means every bag and cooler fits. Great for family trips and mountain getaways."
+    },
+    "toyota-prado": {
+      name: "Toyota Prado",
+      type: "Luxury",
+      tag: "Premium ride",
+      image: "assets/toyota-prado.webp",
+      images: [
+        "assets/toyota-prado.webp",
+        "assets/toyota-prado.webp",
+        "assets/toyota-prado.webp"
+      ],
+      features: [
+        "Premium semi-aniline leather seats",
+        "Premium sound system",
+        "Driver assistance features",
+        "Tinted privacy glass",
+        "Automatic climate control"
+      ],
+      specs: {
+        Passengers: "4",
+        Luggage: "5 bags",
+        Transmission: "Automatic",
+        Mileage: "Unlimited",
+        "Seat positions": "4"
+      },
+      blurb: "A premium interior, refined materials and a suite of comfort features designed to make every mile of your trip feel effortless and smooth."
+    },
+    "toyota-hiace": {
+      name: "Toyota Hiace",
+      type: "Minivan",
+      tag: "Family and group travel",
+      image: "assets/toyota-vitz.webp",
+      images: [
+        "assets/toyota-vitz.webp",
+        "assets/toyota-vitz.webp",
+        "assets/toyota-vitz.webp"
+      ],
+      features: [
+        "Seats up to 7 passengers",
+        "Sliding side doors for easy loading",
+        "ISOFIX child seat anchors",
+        "Sunroof & USB charging ports",
+        "Free fuel policy"
+      ],
+      specs: {
+        Passengers: "7",
+        Luggage: "8 bags",
+        Transmission: "Automatic",
+        Mileage: "Unlimited",
+        "Seat positions": "7"
+      },
+      blurb: "The roomy family option — plenty of seating, a flat load floor for groceries and gear, and sliding doors that make loading with a loaded stroller simple."
+    }
   };
 
-  const slugify = (value) => String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  const money = (value) => "KSh " + (Number(value) || 0).toLocaleString("en-KE");
-  const byId = (id) => document.getElementById(id);
-  const slug = new URLSearchParams(window.location.search).get("slug") || window.location.pathname.split("/").filter(Boolean).pop();
+  const ALL_VEHICLES = [
+    { slug: "toyota-vitz", name: "Toyota Vitz", type: "Economy", price: 2500, image: "assets/toyota-vitz.webp" },
+    { slug: "nissan-tiida", name: "Nissan Tiida", type: "Midsize", price: 3800, image: "assets/nissan-tiida.webp" },
+    { slug: "toyota-rav4", name: "Toyota RAV4", type: "SUV", price: 7500, image: "assets/toyota-rav4.webp" },
+    { slug: "toyota-prado", name: "Toyota Prado", type: "Luxury", price: 12000, image: "assets/toyota-prado.webp" },
+    { slug: "toyota-hiace", name: "Toyota Hiace", type: "Minivan", price: 8500, image: "assets/toyota-vitz.webp" }
+  ];
 
-  function showError() {
-    byId("vehicle-loading").hidden = true;
-    byId("vehicle-content").hidden = true;
-    byId("vehicle-error").hidden = false;
+  const MPESA_PAYBILL = process.env.MPESA_PAYBILL || "254722461400";
+  const MPESA_TILL = process.env.MPESA_TILL || "254722461400";
+
+  function slugify(value) {
+    return String(value || "vehicle")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
   }
 
-  async function load() {
-    try {
-      const response = await fetch("/api/vehicles", { cache: "no-store" });
-      if (!response.ok) throw new Error("Unable to load vehicle");
-      const vehicles = await response.json();
-      const vehicle = (Array.isArray(vehicles) ? vehicles : []).find((item) => slugify(item.name) === slug && item.status !== "archived" && item.status !== "unavailable");
-      if (!vehicle) return showError();
+  function formatPrice(price) {
+    const n = Number(price) || 0;
+    return "KSh " + n.toLocaleString("en-KE");
+  }
 
-      const meta = TYPE_META[String(vehicle.type || "economy").toLowerCase()] || TYPE_META.economy;
-      const name = String(vehicle.name || "Vehicle");
-      const price = money(vehicle.price);
-      document.title = name + " hire Nairobi | Arise n shine rides";
-      document.querySelector('meta[name="description"]').setAttribute("content", name + " hire in Nairobi from " + price + " per day. Check availability with Arise n shine rides on WhatsApp.");
-      byId("vehicle-name").textContent = name;
-      byId("vehicle-price").textContent = price;
-      byId("vehicle-tag").textContent = meta.tag + " · " + vehicle.type;
-      byId("vehicle-blurb").textContent = meta.blurb;
-      const image = byId("vehicle-image");
-      image.src = meta.image;
-      image.alt = name + " available for hire in Nairobi";
-      Object.entries(meta.specs).forEach(([label, value]) => {
-        const wrapper = document.createElement("div");
-        const dt = document.createElement("dt"); dt.textContent = label;
-        const dd = document.createElement("dd"); dd.textContent = value;
-        wrapper.append(dt, dd); byId("vehicle-specs").appendChild(wrapper);
+  function formatDateForWhatsApp(isoDate) {
+    if (!isoDate) return "";
+    const d = new Date(isoDate + "T00:00:00");
+    if (isNaN(d)) return isoDate;
+    return d.toLocaleDateString("en-KE", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function getQueryParam(name) {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(name);
+  }
+
+  function toast(message) {
+    document.querySelectorAll(".toast").forEach((t) => t.remove());
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = message;
+    el.setAttribute("role", "status");
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("visible"));
+    setTimeout(() => el.classList.remove("visible"), 2800);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function buildWhatsAppMessage(vehicle, params) {
+    const parts = ["Hi, I'm interested in the " + vehicle.name + "."];
+
+    if (params.pickup || params.return) {
+      const pickupLabel = params.pickup ? formatDateForWhatsApp(params.pickup) : "—";
+      const returnLabel = params.return ? formatDateForWhatsApp(params.return) : "—";
+      parts.push("Dates: " + pickupLabel + " to " + returnLabel + ".");
+    }
+
+    if (params.location) {
+      const locationLabels = {
+        jkia: "JKIA Airport",
+        wilson: "Wilson Airport",
+        westlands: "Westlands",
+        cbd: "Nairobi CBD",
+        karen: "Karen",
+        eastleigh: "Eastleigh"
+      };
+      const locationLabel = locationLabels[params.location] || params.location;
+      parts.push("Pickup: " + locationLabel + ".");
+    }
+
+    parts.push("Kindly confirm if it's still available before I proceed. Thank you!");
+    return parts.join(" ");
+  }
+
+  function buildWhatsAppUrl(vehicle, params) {
+    const message = buildWhatsAppMessage(vehicle, params);
+    return "https://wa.me/254722461400?text=" + encodeURIComponent(message);
+  }
+
+  function updateMetaTags(vehicle, canonicalUrl) {
+    const title = vehicle.name + " — Car Hire in Nairobi, Kenya | Aurora";
+    const desc = "Hire the " + vehicle.name + " (" + vehicle.type + ") in Nairobi from KSh " +
+      vehicle.price + "/ day. Pickup at JKIA, Wilson Airport, Westlands or your door. " +
+      "Kindly confirm availability on WhatsApp before payment.";
+
+    document.title = title;
+    byId("vehicle-page-title").textContent = title;
+    byId("vehicle-meta-desc").content = desc;
+    byId("vehicle-canonical").href = canonicalUrl;
+
+    const ogTitle = byId("vehicle-og-title");
+    const ogDesc = byId("vehicle-og-desc");
+    const ogImage = byId("vehicle-og-image");
+    const ogUrl = byId("vehicle-og-url");
+
+    if (ogTitle) ogTitle.content = title;
+    if (ogDesc) ogDesc.content = desc;
+    if (ogImage) ogImage.content = vehicle.image;
+    if (ogUrl) ogUrl.content = canonicalUrl;
+  }
+
+  function renderVehicle(vehicle, params) {
+    // Breadcrumb
+    const breadcrumb = byId("breadcrumb-car-name");
+    if (breadcrumb) breadcrumb.textContent = vehicle.name;
+
+    // Header info
+    const tagEl = byId("vehicle-tag");
+    const titleEl = byId("vehicle-title");
+    const priceEl = byId("vehicle-price");
+    const statusEl = byId("vehicle-status");
+    const descEl = byId("vehicle-description");
+
+    if (tagEl) tagEl.textContent = vehicle.tag || vehicle.type;
+    if (titleEl) titleEl.textContent = vehicle.name;
+    if (priceEl) priceEl.textContent = formatPrice(vehicle.price);
+    if (statusEl) {
+      statusEl.textContent = "Available for enquiry";
+      statusEl.style.color = "var(--teal)";
+      statusEl.style.fontWeight = "700";
+    }
+    if (descEl) descEl.textContent = vehicle.blurb || "";
+
+    // Main image
+    const mainImageEl = byId("vehicle-main-image");
+    if (mainImageEl && vehicle.image) {
+      mainImageEl.innerHTML = '<img src="' + vehicle.image +
+        '" alt="' + vehicle.name + '" loading="eager" style="width:100%; height:auto; border-radius: var(--radius-lg); display: block;" />';
+    }
+
+    // Thumbnails
+    const thumbsEl = byId("vehicle-thumbs");
+    if (thumbsEl && vehicle.images) {
+      thumbsEl.innerHTML = "";
+      vehicle.images.forEach((src, i) => {
+        const thumb = document.createElement("img");
+        thumb.src = src;
+        thumb.alt = vehicle.name + " " + (i + 1);
+        thumb.style.width = "100%";
+        thumb.style.height = "72px";
+        thumb.style.objectFit = "cover";
+        thumb.style.borderRadius = "8px";
+        thumb.style.marginBottom = "0.5rem";
+        thumb.style.cursor = "pointer";
+        thumb.style.opacity = i === 0 ? "1" : "0.6";
+        thumb.style.border = i === 0 ? "2px solid var(--gold)" : "1px solid var(--line)";
+        thumb.addEventListener("click", () => {
+          const mainImg = mainImageEl.querySelector("img");
+          if (mainImg) mainImg.src = src;
+          thumbsEl.querySelectorAll("img").forEach((t, j) => {
+            t.style.opacity = j === i ? "1" : "0.6";
+            t.style.border = j === i ? "2px solid var(--gold)" : "1px solid var(--line)";
+          });
+        });
+        thumbsEl.appendChild(thumb);
       });
-      const message = "Hi, I’m interested in the " + name + " for [dates]. Kindly confirm if it’s available. Pickup location: [location].";
-      byId("vehicle-whatsapp").href = "https://wa.me/254722461400?text=" + encodeURIComponent(message);
-      byId("vehicle-loading").hidden = true;
-      byId("vehicle-content").hidden = false;
-    } catch (_) { showError(); }
+    }
+
+    // Specs
+    const specsEl = byId("vehicle-specs");
+    if (specsEl && vehicle.specs) {
+      specsEl.innerHTML = "";
+      Object.entries(vehicle.specs).forEach(([label, value]) => {
+        const spec = document.createElement("div");
+        spec.className = "spec";
+        spec.style.display = "flex";
+        spec.style.justifyContent = "space-between";
+        spec.style.padding = "0.5rem 0";
+        spec.style.borderBottom = "1px solid var(--line)";
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "spec-label";
+        labelSpan.textContent = label;
+        labelSpan.style.color = "var(--slate)";
+        labelSpan.style.fontSize = "0.8rem";
+        const valSpan = document.createElement("strong");
+        valSpan.textContent = value;
+        valSpan.style.color = "var(--ink)";
+        spec.append(labelSpan, valSpan);
+        specsEl.appendChild(spec);
+      });
+    }
+
+    // Features
+    const featuresEl = byId("vehicle-features");
+    if (featuresEl && vehicle.features) {
+      featuresEl.innerHTML = "";
+      vehicle.features.forEach((f) => {
+        const li = document.createElement("li");
+        li.textContent = f;
+        li.style.color = "var(--slate)";
+        li.style.fontSize = "0.9rem";
+        li.style.paddingLeft = "1rem";
+        li.style.position = "relative";
+        li.style.marginBottom = "0.3rem";
+        const dot = document.createElement("span");
+        dot.style.position = "absolute";
+        dot.style.left = "0";
+        dot.style.top = "0.6em";
+        dot.style.width = "6px";
+        dot.style.height = "6px";
+        dot.style.borderRadius = "50%";
+        dot.style.background = "var(--teal)";
+        li.insertBefore(dot, li.firstChild);
+        featuresEl.appendChild(li);
+      });
+    }
+
+    // WhatsApp CTA
+    const waBtn = byId("vehicle-whatsapp-btn");
+    const mobileWaBar = byId("mobile-whatsapp-bar");
+    const mobileWaLink = byId("mobile-whatsapp-link");
+    const headerWa = byId("header-whatsapp");
+
+    if (waBtn) {
+      waBtn.href = buildWhatsAppUrl(vehicle, params);
+    }
+    if (mobileWaBar) {
+      mobileWaBar.href = buildWhatsAppUrl(vehicle, params);
+    }
+    if (mobileWaLink) {
+      mobileWaLink.href = buildWhatsAppUrl(vehicle, params);
+    }
+    if (headerWa) {
+      headerWa.href = buildWhatsAppUrl(vehicle, params);
+    }
+
+    // Payment info
+    const paybillEl = byId("mpesa-paybill");
+    const tillEl = byId("mpesa-till");
+    if (paybillEl) paybillEl.textContent = MPESA_PAYBILL;
+    if (tillEl) tillEl.textContent = MPESA_TILL;
+
+    // Canonical URL
+    const canonicalUrl = window.location.origin + window.location.pathname +
+      "?id=" + encodeURIComponent(vehicle.slug || slugify(vehicle.name));
+    updateMetaTags(vehicle, canonicalUrl);
+
+    // Related vehicles (exclude current)
+    const relatedGrid = byId("related-grid");
+    if (relatedGrid) {
+      relatedGrid.innerHTML = "";
+      const related = ALL_VEHICLES.filter(
+        (v) => v.slug !== (vehicle.slug || slugify(vehicle.name))
+      ).slice(0, 3);
+
+      related.forEach((v) => {
+        const card = document.createElement("a");
+        card.href = "vehicle.html?id=" + v.slug;
+        card.className = "related-card";
+        card.style.display = "flex";
+        card.style.flexDirection = "column";
+        card.style.textDecoration = "none";
+        card.style.color = "inherit";
+
+        card.innerHTML =
+          '<div class="related-img" style="aspect-ratio: 16/11; border-radius: var(--radius-lg); overflow: hidden; background: var(--paper-deep); margin-bottom: 0.75rem;">' +
+          '<img src="' + v.image + '" alt="' + v.name + '" style="width:100%; height:100%; object-fit: cover;" loading="lazy" />' +
+          "</div>" +
+          '<div style="flex: 1;">' +
+          '<h3 style="margin: 0 0 0.4rem; font-size: 1rem; color: var(--ink);">' + v.name + "</h3>" +
+          '<p style="margin: 0; font-weight: 800; color: var(--ink); font-size: 1.1rem;">' +
+          formatPrice(v.price) + ' <span style="font-weight: 500; font-size: 0.8rem; color: var(--slate);">/ day</span></p>' +
+          "</div>";
+
+        relatedGrid.appendChild(card);
+      });
+    }
+
+    // Show content
+    const loading = byId("vehicle-loading");
+    const content = byId("vehicle-content");
+    if (loading) loading.hidden = true;
+    if (content) content.hidden = false;
   }
 
-  load();
+  async function loadVehicle() {
+    const slugParam = getQueryParam("id");
+    const params = {
+      pickup: getQueryParam("pickup"),
+      return: getQueryParam("return"),
+      location: getQueryParam("location")
+    };
+
+    if (!slugParam) {
+      toast("No vehicle specified.");
+      return;
+    }
+
+    // Try API first for price/status, fall back to local data
+    let apiVehicle = null;
+    try {
+      const response = await fetch("/api/vehicles");
+      if (response.ok) {
+        const rows = await response.json();
+        if (Array.isArray(rows)) {
+          apiVehicle = rows.find((v) =>
+            slugify(v.name) === slugParam || String(v.id) === slugParam
+          );
+        }
+      }
+    } catch (_) {
+      // API unavailable, use local data
+    }
+
+    const local = VEHICLE_DATA[slugParam] ||
+      VEHICLE_DATA[Object.keys(VEHICLE_DATA).find((k) => slugify(VEHICLE_DATA[k].name) === slugParam)] ||
+      null;
+
+    if (!local && !apiVehicle) {
+      toast("Vehicle not found.");
+      return;
+    }
+
+    // Merge: local data for rich content, API for price/status if available
+    const vehicle = {
+      slug: slugParam,
+      name: local ? local.name : (apiVehicle ? apiVehicle.name : "Vehicle"),
+      type: local ? local.type : (apiVehicle ? apiVehicle.type : ""),
+      tag: local ? local.tag : "",
+      image: local ? local.image : "assets/fleet-suv.jpg",
+      images: local ? local.images : [],
+      features: local ? local.features : [],
+      specs: local ? local.specs : {},
+      blurb: local ? local.blurb : "",
+      price: apiVehicle ? apiVehicle.price : (local ? (ALL_VEHICLES.find((v) => v.slug === slugParam) || {}).price || 0 : 0)
+    };
+
+    renderVehicle(vehicle, params);
+  }
+
+  loadVehicle();
 })();

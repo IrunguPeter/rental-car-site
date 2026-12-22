@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/vehicles/:slug", "destination": "/vehicle.html?slug=:slug" }
+    { "source": "/vehicles/:slug", "destination": "/vehicle.html?id=:slug" }
   ],
   "headers": [
     {

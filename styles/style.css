@@ -429,3 +429,237 @@ section { scroll-margin-top: 84px; }
   .editorial-vehicle-mark { width: 78%; }
   .about-editorial-card { width: 76%; }
 }
+
+/* ---------- Vehicle detail page ---------- */
+.vehicle-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.vehicle-detail-media {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vehicle-detail-main-image {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.vehicle-detail-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vehicle-detail-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vehicle-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.vehicle-detail-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vehicle-detail-tag {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
+.vehicle-detail-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.vehicle-detail-price {
+  margin: 0.25rem 0 0;
+}
+
+.vehicle-detail-amount {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.vehicle-detail-unit {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--slate);
+}
+
+.vehicle-detail-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.vehicle-detail-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.btn-wa-lg {
+  min-height: 56px;
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.availability-notice {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--slate);
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  line-height: 1.5;
+}
+
+.availability-notice strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.vehicle-detail-specs,
+.vehicle-detail-features,
+.vehicle-detail-description,
+.vehicle-detail-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vehicle-detail-specs h3,
+.vehicle-detail-features h3,
+.vehicle-detail-description h3,
+.vehicle-detail-payment h3 {
+  font-size: 1.15rem;
+  color: var(--ink);
+  margin: 0;
+}
+
+.specs-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.features-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.payment-methods {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.payment-method {
+  font-size: 0.85rem;
+  color: var(--slate);
+}
+
+.payment-method strong {
+  color: var(--ink);
+}
+
+/* Related vehicles */
+.related-vehicles {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.related-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+
+.related-card .related-img {
+  aspect-ratio: 16 / 11;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--paper-deep);
+  margin-bottom: 0.5rem;
+}
+
+.related-card .related-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.related-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.related-card p {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+@media (max-width: 980px) {
+  .vehicle-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .related-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+  .vehicle-detail-title {
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+  .availability-notice {
+    font-size: 0.8rem;
+    padding: 0.75rem;
+  }
+}
