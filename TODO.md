@@ -1,4 +1,4 @@
-# Aurora Redesign TODO
+# Arise n shine rentals Redesign TODO
 
 - [x] Replace placeholder car glyphs with generated vehicle photography and editorial treatments where a dedicated asset was not needed.
 - [x] Rework hero into an editorial image-led composition with a cleaned, compressed Nairobi image.

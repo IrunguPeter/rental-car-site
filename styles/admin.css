@@ -1,4 +1,4 @@
-/* Arise n shine rides Admin — matches public site: Nairobi dusk (Syne + Manrope, ink/gold/teal) */
+/* Arise n shine rentals Admin — matches public site: Nairobi dusk (Inter, ink/gold/teal) */
 
 :root {
   --ink: #0a1628;
@@ -18,8 +18,8 @@
   --danger-soft: #fbeaea;
   --radius: 10px;
   --radius-lg: 16px;
-  --font-display: "Syne", system-ui, sans-serif;
-  --font-body: "Manrope", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow: 0 18px 40px rgba(10, 22, 40, .12);
   --header-h: 64px;
 }

@@ -1,4 +1,4 @@
-# Aurora Rental Editorial Redesign
+# Arise n shine rentals Editorial Redesign
 
 ## Design movement
 
@@ -13,11 +13,11 @@ A Nairobi travel-editorial interface: warm paper, oversized serif headlines, cob
 
 ## Color philosophy
 
-Warm ivory makes the photography and dark ink feel tactile. Cobalt signals trust and action. Aurora orange remains the ownable booking accent, used sparingly for prices, active states and conversion CTAs.
+Warm ivory makes the photography and dark ink feel tactile. Cobalt signals trust and action. Gold remains the booking accent, used sparingly for prices, active states and conversion CTAs.
 
 ## Layout paradigm
 
-A sequence of editorial chapters rather than a uniform card grid: immersive hero, trust strip, selected fleet, trip pathways, rental terms, reviews and FAQ. Fleet cards use a horizontal rhythm and strong image-first hierarchy.
+A sequence of clear sections: immersive hero, search strip, fleet, process, rental terms and FAQ. Fleet cards use a strong image-first hierarchy without decorative image labels.
 
 ## Signature elements
 
@@ -36,11 +36,11 @@ A sequence of editorial chapters rather than a uniform card grid: immersive hero
 
 ## Typography
 
-Use a high-contrast serif for the editorial headlines and Space Grotesk/Inter for utility text. Headlines are large and compact; labels are small, uppercase and tracked. Prices and CTAs use the display face for visual authority.
+Use Inter throughout. Build hierarchy with size, weight and spacing rather than a display font.
 
 ## Brand essence
 
-Aurora makes Nairobi car hire feel clear, calm and considered for travellers who want the right car without rental-counter friction.
+Arise n shine rentals makes Nairobi car hire feel clear, calm and considered for travellers who want the right car without rental-counter friction.
 
 Personality: assured, warm, practical.
 
@@ -50,12 +50,11 @@ Headlines are direct and visual: “Take the scenic route.” CTAs are specific:
 
 ## Wordmark and mark
 
-Keep the existing Aurora mark, but increase the spacing between the mark and wordmark and use the orange accent only on the location descriptor.
+Keep the existing car mark with the Arise n shine rentals wordmark, and use the accent sparingly.
 
 ## Scope of this redesign pass
 
-- Generate and integrate a hero image plus four fleet images.
-- Rework the homepage to an editorial, image-led hierarchy.
-- Add motion classes and scroll choreography.
+- Keep the public styling from the referenced commit and use the Arise n shine rentals name.
+- Use the five supplied fleet image URLs directly, without local copies.
 - Preserve booking, lead capture, FAQ, admin and API behavior.
 - Verify desktop and mobile layouts and the WhatsApp/admin paths.

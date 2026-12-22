@@ -2,7 +2,7 @@
   "name": "rental-car-site",
   "version": "1.0.0",
   "type": "module",
-  "description": "Arise n shine rides Car Rental Nairobi - static site with Vercel Postgres backend",
+  "description": "Arise n shine rentals Nairobi - static site with Vercel Postgres backend",
   "main": "index.html",
   "scripts": {
     "start": "vercel dev",

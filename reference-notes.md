@@ -8,4 +8,4 @@ The redesign references were inspected on 21 November 2026.
   - Minimal overlay navigation, immersive full-bleed photography, restrained text, product-first image cards, sparse typography and persistent quick-shop interaction.
 - The requested `https://sakanya.xyz/` hostname did not resolve in the browser; public search identified `https://sakanya.co/` as the canonical Sakanya site.
 
-Aurora adaptation: use the editorial whitespace, image-first hierarchy, numbered chapters and motion cues, but retain Aurora's Nairobi rental context, orange booking accent, actual fleet information and WhatsApp conversion flow. Do not copy either site's branding, copy or assets.
+Arise n shine rentals adaptation: use the editorial whitespace, image-first hierarchy, numbered chapters and motion cues, while retaining the Nairobi rental context, gold booking accent, actual fleet information and WhatsApp conversion flow. Do not copy either site's branding, copy or assets.

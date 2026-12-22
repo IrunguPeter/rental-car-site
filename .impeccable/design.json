@@ -1,6 +1,6 @@
 {
   "world": "canon",
-  "name": "Arise n shine rides Car Rental — category standard",
+  "name": "Arise n shine rentals — category standard",
   "surface": "index.html + vehicle.html",
   "mode": "persuade",
   "seed": "384eff9518ffbfb0",
@@ -19,7 +19,7 @@
       "accent-soft": "#eef3fb"
     },
     "type": {
-      "display": "DM Serif Display",
+      "display": "Inter",
       "body": "Inter"
     },
     "radius": { "standard": "12px", "large": "20px" }

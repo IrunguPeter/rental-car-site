@@ -10,18 +10,12 @@
       name: "Toyota Vitz",
       type: "Economy",
       tag: "Nairobi city runs",
-      image: "assets/toyota-vitz.webp",
-      images: [
-        "assets/toyota-vitz.webp",
-        "assets/toyota-vitz.webp",
-        "assets/toyota-vitz.webp"
-      ],
+      image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Vitz.jpg",
+      images: ["https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Vitz.jpg"],
       features: [
-        "Air conditioning & heating",
         "Centre armrest with cup holder",
         "Split-folding rear seat",
-        "Two key fobs",
-        "Free fuel policy"
+        "Two key fobs"
       ],
       specs: {
         Passengers: "4",
@@ -30,24 +24,19 @@
         Mileage: "Unlimited",
         "Seat positions": "2"
       },
-      blurb: "A fuel-efficient pick for Nairobi city runs, quick errands and everyday commutes. Easy to park and great on fuel."
+      blurb: "A practical choice for Nairobi city runs, quick errands and everyday commutes."
     },
     "nissan-tiida": {
       name: "Nissan Tiida",
       type: "Midsize",
       tag: "Cruising comfort",
-      image: "assets/nissan-tiida.webp",
-      images: [
-        "assets/nissan-tiida.webp",
-        "assets/nissan-tiida.webp",
-        "assets/nissan-tiida.webp"
-      ],
+      image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Tiida.jpg",
+      images: ["https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Tiida.jpg"],
       features: [
         "More roomy cabin and trunk",
         "Automatic transmission",
         "Sunroof",
-        "Bluetooth audio with USB ports",
-        "Free fuel policy"
+        "Bluetooth audio with USB ports"
       ],
       specs: {
         Passengers: "5",
@@ -62,18 +51,13 @@
       name: "Toyota RAV4",
       type: "SUV",
       tag: "Upcountry and safari ready",
-      image: "assets/toyota-rav4.webp",
-      images: [
-        "assets/toyota-rav4.webp",
-        "assets/toyota-rav4.webp",
-        "assets/toyota-rav4.webp"
-      ],
+      image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Rav4.jpg",
+      images: ["https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Rav4.jpg"],
       features: [
         "High clearance, off-road capable",
         "Roof rails with cargo boxes",
         "Terrain assist mode",
-        "More cargo room than a sedan",
-        "Free fuel policy"
+        "More cargo room than a sedan"
       ],
       specs: {
         Passengers: "5",
@@ -88,12 +72,8 @@
       name: "Toyota Prado",
       type: "Luxury",
       tag: "Premium ride",
-      image: "assets/toyota-prado.webp",
-      images: [
-        "assets/toyota-prado.webp",
-        "assets/toyota-prado.webp",
-        "assets/toyota-prado.webp"
-      ],
+      image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Prado.jpg",
+      images: ["https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Prado.jpg"],
       features: [
         "Premium semi-aniline leather seats",
         "Premium sound system",
@@ -114,18 +94,13 @@
       name: "Toyota Hiace",
       type: "Minivan",
       tag: "Family and group travel",
-      image: "assets/toyota-vitz.webp",
-      images: [
-        "assets/toyota-vitz.webp",
-        "assets/toyota-vitz.webp",
-        "assets/toyota-vitz.webp"
-      ],
+      image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Hiace.jpg",
+      images: ["https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Hiace.jpg"],
       features: [
         "Seats up to 7 passengers",
         "Sliding side doors for easy loading",
         "ISOFIX child seat anchors",
-        "Sunroof & USB charging ports",
-        "Free fuel policy"
+        "Sunroof & USB charging ports"
       ],
       specs: {
         Passengers: "7",
@@ -139,15 +114,15 @@
   };
 
   const ALL_VEHICLES = [
-    { slug: "toyota-vitz", name: "Toyota Vitz", type: "Economy", price: 2500, image: "assets/toyota-vitz.webp" },
-    { slug: "nissan-tiida", name: "Nissan Tiida", type: "Midsize", price: 3800, image: "assets/nissan-tiida.webp" },
-    { slug: "toyota-rav4", name: "Toyota RAV4", type: "SUV", price: 7500, image: "assets/toyota-rav4.webp" },
-    { slug: "toyota-prado", name: "Toyota Prado", type: "Luxury", price: 12000, image: "assets/toyota-prado.webp" },
-    { slug: "toyota-hiace", name: "Toyota Hiace", type: "Minivan", price: 8500, image: "assets/toyota-vitz.webp" }
+    { slug: "toyota-vitz", name: "Toyota Vitz", type: "Economy", price: 2500, image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Vitz.jpg" },
+    { slug: "nissan-tiida", name: "Nissan Tiida", type: "Midsize", price: 3800, image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Tiida.jpg" },
+    { slug: "toyota-rav4", name: "Toyota RAV4", type: "SUV", price: 7500, image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Rav4.jpg" },
+    { slug: "toyota-prado", name: "Toyota Prado", type: "Luxury", price: 10000, image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Prado.jpg" },
+    { slug: "toyota-hiace", name: "Toyota Hiace", type: "Minivan", price: 8500, image: "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Hiace.jpg" }
   ];
 
-  const MPESA_PAYBILL = process.env.MPESA_PAYBILL || "254722461400";
-  const MPESA_TILL = process.env.MPESA_TILL || "254722461400";
+  const MPESA_PAYBILL = "Confirmed on WhatsApp";
+  const MPESA_TILL = "Confirmed on WhatsApp";
 
   function slugify(value) {
     return String(value || "vehicle")
@@ -222,10 +197,9 @@
   }
 
   function updateMetaTags(vehicle, canonicalUrl) {
-    const title = vehicle.name + " — Car Hire in Nairobi, Kenya | Aurora";
-    const desc = "Hire the " + vehicle.name + " (" + vehicle.type + ") in Nairobi from KSh " +
-      vehicle.price + "/ day. Pickup at JKIA, Wilson Airport, Westlands or your door. " +
-      "Kindly confirm availability on WhatsApp before payment.";
+    const title = vehicle.name + " car hire in Nairobi | Arise n shine rentals";
+    const desc = "Hire the " + vehicle.name + " (" + vehicle.type + ") in Nairobi for KSh " +
+      vehicle.price + " per day. Ask Arise n shine rentals to confirm availability on WhatsApp.";
 
     document.title = title;
     byId("vehicle-page-title").textContent = title;
@@ -269,12 +243,12 @@
     const mainImageEl = byId("vehicle-main-image");
     if (mainImageEl && vehicle.image) {
       mainImageEl.innerHTML = '<img src="' + vehicle.image +
-        '" alt="' + vehicle.name + '" loading="eager" style="width:100%; height:auto; border-radius: var(--radius-lg); display: block;" />';
+        '" alt="' + vehicle.name + '" loading="eager" />';
     }
 
     // Thumbnails
     const thumbsEl = byId("vehicle-thumbs");
-    if (thumbsEl && vehicle.images) {
+    if (thumbsEl && vehicle.images && vehicle.images.length > 1) {
       thumbsEl.innerHTML = "";
       vehicle.images.forEach((src, i) => {
         const thumb = document.createElement("img");
@@ -298,6 +272,8 @@
         });
         thumbsEl.appendChild(thumb);
       });
+    } else if (thumbsEl) {
+      thumbsEl.innerHTML = "";
     }
 
     // Specs

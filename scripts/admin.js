@@ -186,7 +186,7 @@
       ["new", "contacted", "converted", "closed"].forEach((value) => { const option = document.createElement("option"); option.value = value; option.textContent = value.charAt(0).toUpperCase() + value.slice(1); option.selected = value === lead.status; select.appendChild(option); });
       select.addEventListener("change", () => updateLeadStatus(lead, select.value)); status.appendChild(select);
       const actions = document.createElement("td");
-      const wa = document.createElement("a"); wa.className = "btn small settle"; wa.href = "https://wa.me/" + String(lead.phone).replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent("Hi " + lead.name + ", this is Arise n shine rides. We received your vehicle enquiry and are checking availability."); wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "WhatsApp"; actions.appendChild(wa);
+      const wa = document.createElement("a"); wa.className = "btn small settle"; wa.href = "https://wa.me/" + String(lead.phone).replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent("Hi " + lead.name + ", this is Arise n shine rentals. We received your vehicle enquiry and are checking availability."); wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "WhatsApp"; actions.appendChild(wa);
       row.append(received, customer, contact, message, status, actions); tbody.appendChild(row);
     });
   }

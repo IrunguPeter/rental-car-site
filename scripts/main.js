@@ -4,40 +4,35 @@
   const byId = (id) => document.getElementById(id);
 
   const VEHICLE_IMAGES = {
-    "toyota-vitz": "assets/toyota-vitz.webp",
-    "nissan-tiida": "assets/nissan-tiida.webp",
-    "toyota-rav4": "assets/toyota-rav4.webp",
-    "toyota-prado": "assets/toyota-prado.webp",
-    "toyota-hiace": "assets/toyota-vitz.webp"
+    "toyota-vitz": "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Vitz.jpg",
+    "nissan-tiida": "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Tiida.jpg",
+    "toyota-rav4": "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Rav4.jpg",
+    "toyota-prado": "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Prado.jpg",
+    "toyota-hiace": "https://res.cloudinary.com/sbval34y/image/upload/v1797933536/Hiace.jpg"
   };
 
   const TYPE_META = {
     economy: {
-      tag: "City runs",
-      features: ["Air conditioning", "Easy to park", "Fuel efficient", "Free fuel policy"],
+      features: [],
       specs: { Passengers: "4", Luggage: "3 bags", Transmission: "Automatic", Mileage: "Unlimited" },
-      blurb: "A fuel-efficient pick for Nairobi city runs, quick errands and everyday commutes."
+      blurb: "A practical choice for Nairobi city runs, quick errands and everyday commutes."
     },
     midsize: {
-      tag: "Cruising comfort",
-      features: ["Roomy cabin and trunk", "Automatic transmission", "Bluetooth audio", "Free fuel policy"],
+      features: ["Roomy cabin and trunk", "Automatic transmission", "Bluetooth audio"],
       specs: { Passengers: "5", Luggage: "4 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "Solid for couples, friends or small families — passenger room and a trunk that holds your gear."
     },
     suv: {
-      tag: "Upcountry ready",
-      features: ["High clearance", "Roof rails", "Extra cargo room", "Free fuel policy"],
+      features: ["High clearance", "Roof rails", "Extra cargo room"],
       specs: { Passengers: "5", Luggage: "6 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "Taller ride height for rougher roads. Great for family trips and mountain getaways."
     },
     luxury: {
-      tag: "Premium ride",
       features: ["Premium interior", "Premium sound", "Driver assistance", "Climate control"],
       specs: { Passengers: "4", Luggage: "5 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "Refined materials and comfort features that make every mile feel effortless."
     },
     minivan: {
-      tag: "Group travel",
       features: ["Seats up to 7", "Sliding side doors", "ISOFIX anchors", "USB charging"],
       specs: { Passengers: "7", Luggage: "8 bags", Transmission: "Automatic", Mileage: "Unlimited" },
       blurb: "Roomy family option with easy loading — ideal for groups and airport transfers."
@@ -48,7 +43,7 @@
     { id: "economy", name: "Toyota Vitz", type: "Economy", price: 2500 },
     { id: "midsize", name: "Nissan Tiida", type: "Midsize", price: 3800 },
     { id: "suv", name: "Toyota RAV4", type: "SUV", price: 7500 },
-    { id: "luxury", name: "Toyota Prado", type: "Luxury", price: 12000 },
+    { id: "luxury", name: "Toyota Prado", type: "Luxury", price: 10000 },
     { id: "minivan", name: "Toyota Hiace", type: "Minivan", price: 8500 }
   ];
 
@@ -127,28 +122,7 @@
     img.width = 1200;
     img.height = 825;
     img.loading = "lazy";
-    const badge = document.createElement("span");
-    badge.className = "card-badge";
-    badge.textContent = isBooked ? "Already booked" : meta.tag;
-    badge.style.background = isBooked ? "var(--danger-soft)" : "rgba(248, 250, 251, .92)";
-    badge.style.color = isBooked ? "var(--danger)" : "var(--ink)";
-    cardImg.append(img, badge);
-
-    const bookedOverlay = document.createElement("div");
-    bookedOverlay.className = "card-booked-overlay";
-    bookedOverlay.style.position = "absolute";
-    bookedOverlay.style.top = "1rem";
-    bookedOverlay.style.right = "1rem";
-    bookedOverlay.style.zIndex = "10";
-    bookedOverlay.style.background = "var(--danger)";
-    bookedOverlay.style.color = "#fff";
-    bookedOverlay.style.padding = ".35rem .6rem";
-    bookedOverlay.style.borderRadius = "6px";
-    bookedOverlay.style.fontSize = ".7rem";
-    bookedOverlay.style.fontWeight = "800";
-    bookedOverlay.style.letterSpacing = ".06em";
-    bookedOverlay.textContent = "Already booked for your dates";
-    if (isBooked) cardImg.appendChild(bookedOverlay);
+    cardImg.appendChild(img);
 
     const cardBody = document.createElement("div");
     cardBody.className = "card-body";
@@ -163,13 +137,21 @@
     priceUnit.textContent = "/ day";
     price.appendChild(priceUnit);
 
-    const featuresList = document.createElement("ul");
-    featuresList.className = "card-features";
-    meta.features.forEach((f) => {
-      const li = document.createElement("li");
-      li.textContent = f;
-      featuresList.appendChild(li);
-    });
+    const availability = isBooked ? document.createElement("p") : null;
+    if (availability) {
+      availability.className = "card-availability";
+      availability.textContent = "Already booked for your dates";
+    }
+
+    const featuresList = meta.features.length ? document.createElement("ul") : null;
+    if (featuresList) {
+      featuresList.className = "card-features";
+      meta.features.forEach((f) => {
+        const li = document.createElement("li");
+        li.textContent = f;
+        featuresList.appendChild(li);
+      });
+    }
 
     const details = document.createElement("div");
     details.className = "card-details";
@@ -209,7 +191,10 @@
     }
     actions.append(toggleBtn, rentLink);
 
-    cardBody.append(title, price, featuresList, details, actions);
+    cardBody.append(title, price);
+    if (availability) cardBody.appendChild(availability);
+    if (featuresList) cardBody.appendChild(featuresList);
+    cardBody.append(details, actions);
     article.append(cardImg, cardBody);
 
     return article;
@@ -387,7 +372,7 @@
   // Hero search form
   const searchForm = byId("search-form");
   if (searchForm) {
-    searchForm.addEventListener("submit", (e) => {
+    searchForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const pickup = byId("pickup").value.trim();
       const ret = byId("return").value.trim();
@@ -416,7 +401,7 @@
 
       // Fetch availability for selected dates and mark booked vehicles
       bookedVehicleIds = await fetchAvailability(pickup, ret);
-      loadFleet(bookedVehicleIds);
+      await loadFleet(bookedVehicleIds);
 
       if (filters) {
         const chip = filters.querySelector('[data-filter="' + (carType === "all" ? "all" : carType) + '"]')
@@ -432,7 +417,7 @@
 
       const selectedLabel = match ? match.dataset.name || match.querySelector("h3")?.textContent : "a car";
       updateWhatsAppLinks(
-        "Hi Arise n shine rides, I’d like to check availability for " +
+        "Hi Arise n shine rentals, I’d like to check availability for " +
           selectedLabel +
           " from " +
           pickup +

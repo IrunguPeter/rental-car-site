@@ -12,7 +12,7 @@ Mixed travellers in and around Nairobi, Kenya: business travellers (airport pick
 
 ## Product Purpose
 
-Arise n shine rides Car Rental lets visitors browse a small Nairobi fleet (Economy, Midsize, SUV, Luxury, Minivan), see transparent KSh day rates, check availability for dates and pickup location, and start a booking on WhatsApp. It also captures contact enquiries and serves a vehicle detail page with specs, features, payment info and related vehicles. Success means a traveller lands on the site, finds an available car for their dates, and messages the business on WhatsApp to confirm.
+Arise n shine rentals lets visitors browse a small Nairobi fleet (Economy, Midsize, SUV, Luxury, Minivan), see transparent KSh day rates, check availability for dates and pickup location, and start a booking on WhatsApp. It also captures contact enquiries and serves a vehicle detail page with specs, features, payment info and related vehicles. Success means a traveller lands on the site, finds an available car for their dates, and messages the business on WhatsApp to confirm.
 
 ## Positioning
 
@@ -24,12 +24,12 @@ Visitors arrive on mobile or desktop, often mid-trip, and expect to WhatsApp the
 
 ## Capabilities and Constraints
 
-Confirmed functionality: five vehicle types with name, type, price per day, tag, features, specs and blurb; homepage hero search form (location, car type, pickup/return dates); fleet grid with expandable detail cards and WhatsApp rent links; services, how-it-works, rental terms, testimonials, FAQ and contact sections; vehicle detail page with main image, thumbnails, specs, features, description, payment info and related vehicles; mobile booking bar with Call/WhatsApp/View cars; sticky header with nav, phone and WhatsApp actions; scroll-reveal and hero entrance motion respecting prefers-reduced-motion.
-Constraints: no real photos were produced (image generation previously returned credential errors; gradient placeholders are in place); booking and payment happen off-site via WhatsApp/M-Pesa, not on the site; prices are KSh per day; the site is Nairobi-only. Undecided: canonical fleet photography, M-Pesa Paybill/Till verification status.
+Confirmed functionality: five vehicle types with name, type, price per day, features, specs and blurb; homepage hero search form (location, car type, pickup/return dates); fleet grid with expandable detail cards and WhatsApp rent links; services, how-it-works, rental terms, FAQ and contact sections; vehicle detail page with main image, thumbnails, specs, features, description, payment info and related vehicles; mobile booking bar with Call/WhatsApp/View cars; sticky header with nav, phone and WhatsApp actions; scroll-reveal and hero entrance motion respecting prefers-reduced-motion.
+Constraints: fleet vehicle photos are loaded directly from the supplied Cloudinary URLs; booking and payment happen off-site via WhatsApp/M-Pesa, not on the site; prices are KSh per day; the site is Nairobi-only. M-Pesa Paybill/Till details must be confirmed on WhatsApp before payment.
 
 ## Brand Commitments
 
-Name: Arise n shine rides Car Rental (fictional). Keep the existing Aurora mark; per plan.md increase spacing between mark and wordmark and use the orange accent only on the location descriptor. Voice: assured, warm and practical. Headlines are direct and visual ("Take the scenic route."); CTAs are specific ("Check availability on WhatsApp."); avoid empty superlatives and unsupported scale claims.
+Name: Arise n shine rentals. Keep the existing car mark and use the orange accent sparingly. Voice: assured, warm and practical. Headlines are direct and visual ("Take the scenic route."); CTAs are specific ("Check availability on WhatsApp."); avoid empty superlatives and unsupported scale claims.
 
 ## Evidence on Hand
 
