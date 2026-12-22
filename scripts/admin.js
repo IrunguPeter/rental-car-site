@@ -427,13 +427,22 @@
     const typeName = String(v.type || "Economy");
     const imgWrap = document.createElement("div");
     imgWrap.className = "vehicle-card-image";
-    const ph = document.createElement("div");
-    ph.className = "vehicle-placeholder card-img card-img--" + typeName.toLowerCase();
-    const span = document.createElement("span");
-    span.className = "car-glyph";
-    span.textContent = GLYPH[typeName] || "🚗";
-    ph.appendChild(span);
-    imgWrap.appendChild(ph);
+    const coverUrl = Array.isArray(v.images) && v.images[0] ? String(v.images[0]) : "";
+    if (coverUrl) {
+      const img = document.createElement("img");
+      img.src = coverUrl;
+      img.alt = v.name || "Vehicle";
+      img.loading = "lazy";
+      imgWrap.appendChild(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "vehicle-placeholder card-img card-img--" + typeName.toLowerCase();
+      const span = document.createElement("span");
+      span.className = "car-glyph";
+      span.textContent = GLYPH[typeName] || "🚗";
+      ph.appendChild(span);
+      imgWrap.appendChild(ph);
+    }
 
     const body = document.createElement("div");
     body.className = "vehicle-card-body";
@@ -513,6 +522,8 @@
     byId("type").value = v.type;
     byId("price").value = v.price;
     byId("status").value = v.status;
+    vehicleImages = Array.isArray(v.images) ? v.images.filter((u) => typeof u === "string" && u.startsWith("https://")) : [];
+    renderImageList();
     byId("save-btn").textContent = "Save Vehicle";
     byId("cancel-btn").hidden = false;
     byId("vehicle-form").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -811,12 +822,15 @@
     if (!name) { toast("Enter a vehicle name."); byId("name").focus(); return; }
     if (!Number.isFinite(price) || price < 0) { toast("Enter a valid price per day."); byId("price").focus(); return; }
 
+    if (uploadingCount > 0) { toast("Wait for photo uploads to finish before saving."); return; }
+
     try {
+      const payload = { name, type, price, status, images: vehicleImages };
       if (id) {
-        await updateVehicle(id, { name, type, price, status });
+        await updateVehicle(id, payload);
         toast("Vehicle " + name + " saved.");
       } else {
-        await createVehicle({ name, type, price, status });
+        await createVehicle(payload);
         toast("Vehicle " + name + " added.");
       }
       resetVehicleForm();
@@ -828,55 +842,116 @@
 
   byId("cancel-btn").addEventListener("click", () => resetVehicleForm());
 
-  // ---------- Photo previews (local only; not persisted yet) ----------
-  const previewUrls = [];
+  // ---------- Cloudinary direct photo uploads ----------
+  const MAX_VEHICLE_IMAGES = 8;
+  const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+  let vehicleImages = [];
+  let uploadingCount = 0;
+
+  function setUploadingState(delta) {
+    uploadingCount = Math.max(0, uploadingCount + delta);
+    const uploadBtn = byId("upload-btn");
+    const saveBtn = byId("save-btn");
+    if (uploadBtn) {
+      uploadBtn.disabled = uploadingCount > 0;
+      uploadBtn.textContent = uploadingCount > 0 ? "Uploading…" : "Upload photos";
+    }
+    if (saveBtn) saveBtn.disabled = uploadingCount > 0;
+  }
+
   function clearImagePreviews() {
-    const wrap = byId("image-previews");
-    wrap.innerHTML = "";
-    previewUrls.forEach((url) => URL.revokeObjectURL(url));
-    previewUrls.length = 0;
+    vehicleImages = [];
+    renderImageList();
     byId("vehicle-image-input").value = "";
   }
 
-  function renderImagePreviews(fileList) {
-    const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/")).slice(0, 8);
+  function renderImageList() {
     const wrap = byId("image-previews");
-    previewUrls.forEach((url) => URL.revokeObjectURL(url));
-    previewUrls.length = 0;
     wrap.innerHTML = "";
-    files.forEach((file) => {
-      const url = URL.createObjectURL(file);
-      previewUrls.push(url);
+    vehicleImages.forEach((url, index) => {
       const item = document.createElement("div");
       item.className = "image-preview";
+      if (index === 0) item.title = "Cover photo";
       const img = document.createElement("img");
       img.src = url;
-      img.alt = file.name;
+      img.alt = index === 0 ? "Cover photo" : "Vehicle photo " + (index + 1);
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "preview-remove";
       remove.setAttribute("aria-label", "Remove photo");
       remove.textContent = "×";
       remove.addEventListener("click", () => {
-        const idx = previewUrls.indexOf(url);
-        if (idx >= 0) {
-          URL.revokeObjectURL(previewUrls[idx]);
-          previewUrls.splice(idx, 1);
-        }
-        item.remove();
+        vehicleImages.splice(index, 1);
+        renderImageList();
       });
       item.append(img, remove);
       wrap.appendChild(item);
     });
-    if (previewUrls.length) {
-      toast("Preview ready — photo cloud storage is not enabled yet.");
+  }
+
+  async function uploadFileToCloudinary(file) {
+    const sign = await api("/cloudinary-sign", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("api_key", sign.apiKey);
+    formData.append("timestamp", String(sign.timestamp));
+    formData.append("signature", sign.signature);
+    formData.append("folder", sign.folder);
+
+    const res = await fetch(
+      "https://api.cloudinary.com/v1_1/" + encodeURIComponent(sign.cloudName) + "/image/upload",
+      { method: "POST", body: formData }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.secure_url) {
+      throw new Error((data.error && data.error.message) || "Cloudinary upload failed.");
+    }
+    return data.secure_url;
+  }
+
+  async function handleImageFiles(fileList) {
+    const remaining = MAX_VEHICLE_IMAGES - vehicleImages.length;
+    if (remaining <= 0) {
+      toast("Maximum of " + MAX_VEHICLE_IMAGES + " photos per vehicle.");
+      return;
+    }
+    const validFiles = Array.from(fileList || []).filter((f) => {
+      if (!f.type.startsWith("image/")) return false;
+      if (f.size > MAX_IMAGE_BYTES) {
+        toast(f.name + " is larger than 10 MB.");
+        return false;
+      }
+      return true;
+    }).slice(0, remaining);
+
+    if (!validFiles.length) return;
+
+    setUploadingState(validFiles.length);
+    let uploaded = 0;
+    for (const file of validFiles) {
+      try {
+        const url = await uploadFileToCloudinary(file);
+        vehicleImages.push(url);
+        uploaded += 1;
+        renderImageList();
+      } catch (err) {
+        toast(err.message || ("Failed to upload " + file.name));
+      } finally {
+        setUploadingState(-1);
+      }
+    }
+    byId("vehicle-image-input").value = "";
+    if (uploaded) {
+      toast("Uploaded " + uploaded + " photo" + (uploaded === 1 ? "" : "s") + ". Click Save to keep changes.");
     }
   }
 
   byId("upload-btn").addEventListener("click", () => byId("vehicle-image-input").click());
   byId("vehicle-image-input").addEventListener("change", (e) => {
-    const files = Array.from(e.target.files || []);
-    renderImagePreviews(files);
+    handleImageFiles(e.target.files);
   });
 
   // ---------- Booking form ----------

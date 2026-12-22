@@ -2,6 +2,33 @@ import { noStore, parsePositiveInt, withClient } from './_db.js';
 import { assertCsrf, logAudit, requireRole } from './_auth.js';
 
 const VALID_STATUSES = new Set(['available', 'archived', 'unavailable']);
+const MAX_IMAGES = 8;
+
+function sanitizeImages(value) {
+  if (!Array.isArray(value)) return null;
+  if (value.length > MAX_IMAGES) return null;
+  const seen = new Set();
+  const clean = [];
+  for (const item of value) {
+    if (typeof item !== 'string') return null;
+    const raw = item.trim();
+    if (!raw) continue;
+    let parsed;
+    try {
+      parsed = new URL(raw);
+    } catch {
+      return null;
+    }
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'res.cloudinary.com') {
+      return null;
+    }
+    if (!seen.has(raw)) {
+      seen.add(raw);
+      clean.push(raw);
+    }
+  }
+  return clean;
+}
 
 export default async function handler(req, res) {
   noStore(res);
@@ -23,14 +50,14 @@ export default async function handler(req, res) {
       if (req.method === 'GET') {
         if (id) {
           const result = await client.query(
-            'SELECT id, name, type, price, status, created_at FROM vehicles WHERE id = $1',
+            'SELECT id, name, type, price, status, images, created_at FROM vehicles WHERE id = $1',
             [id]
           );
           if (!result.rows.length) return res.status(404).json({ error: 'Vehicle not found' });
           return res.status(200).json(result.rows[0]);
         }
         const result = await client.query(
-          'SELECT id, name, type, price, status, created_at FROM vehicles ORDER BY created_at DESC'
+          'SELECT id, name, type, price, status, images, created_at FROM vehicles ORDER BY created_at DESC'
         );
         return res.status(200).json(result.rows);
       }
@@ -53,10 +80,14 @@ export default async function handler(req, res) {
         if (!VALID_STATUSES.has(status)) {
           return res.status(400).json({ error: 'Invalid vehicle status' });
         }
+        const images = body.images === undefined ? [] : sanitizeImages(body.images);
+        if (images === null) {
+          return res.status(400).json({ error: `images must be an array of up to ${MAX_IMAGES} HTTPS Cloudinary URLs` });
+        }
 
         const result = await client.query(
-          'INSERT INTO vehicles (name, type, price, status) VALUES ($1, $2, $3, $4) RETURNING id, name, type, price, status, created_at',
-          [name, type, Math.round(priceNum), status]
+          'INSERT INTO vehicles (name, type, price, status, images) VALUES ($1, $2, $3, $4, $5::jsonb) RETURNING id, name, type, price, status, images, created_at',
+          [name, type, Math.round(priceNum), status, JSON.stringify(images)]
         );
         await logAudit(req, 'vehicle.created', 'vehicle', { id: result.rows[0].id, name });
         return res.status(201).json(result.rows[0]);
@@ -97,11 +128,19 @@ export default async function handler(req, res) {
           fields.push(`status = $${paramIdx++}`);
           values.push(cleanStatus);
         }
+        if (body.images !== undefined) {
+          const cleanImages = sanitizeImages(body.images);
+          if (cleanImages === null) {
+            return res.status(400).json({ error: `images must be an array of up to ${MAX_IMAGES} HTTPS Cloudinary URLs` });
+          }
+          fields.push(`images = $${paramIdx++}::jsonb`);
+          values.push(JSON.stringify(cleanImages));
+        }
         if (fields.length === 0) return res.status(400).json({ error: 'No fields to update' });
 
         values.push(id);
         const result = await client.query(
-          `UPDATE vehicles SET ${fields.join(', ')} WHERE id = $${paramIdx} RETURNING id, name, type, price, status, created_at`,
+          `UPDATE vehicles SET ${fields.join(', ')} WHERE id = $${paramIdx} RETURNING id, name, type, price, status, images, created_at`,
           values
         );
         if (!result.rows.length) return res.status(404).json({ error: 'Vehicle not found' });

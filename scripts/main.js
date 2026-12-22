@@ -107,7 +107,10 @@
     const vehicleId = String(vehicle.id || vehicleSlug);
     const priceLabel = formatPrice(vehicle.price);
     const isBooked = bookedIds.includes(vehicleId);
-    const cardImage = VEHICLE_IMAGES[vehicleSlug] || meta.image || "assets/fleet-suv.jpg";
+    const apiImages = Array.isArray(vehicle.images)
+      ? vehicle.images.filter((u) => typeof u === "string" && u.startsWith("https://"))
+      : [];
+    const cardImage = apiImages[0] || VEHICLE_IMAGES[vehicleSlug] || meta.image || "assets/fleet-suv.jpg";
     const article = document.createElement("article");
     article.className = "car-card reveal" + (isBooked ? " is-booked" : "");
     article.dataset.card = type;

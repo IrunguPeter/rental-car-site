@@ -448,14 +448,17 @@
       return;
     }
 
-    // Merge: local data for rich content, API for price/status if available
+    // Merge: local data for rich content, API for price/status/images if available
+    const apiImages = apiVehicle && Array.isArray(apiVehicle.images)
+      ? apiVehicle.images.filter((u) => typeof u === "string" && u.startsWith("https://"))
+      : [];
     const vehicle = {
       slug: slugParam,
       name: local ? local.name : (apiVehicle ? apiVehicle.name : "Vehicle"),
       type: local ? local.type : (apiVehicle ? apiVehicle.type : ""),
       tag: local ? local.tag : "",
-      image: local ? local.image : "assets/fleet-suv.jpg",
-      images: local ? local.images : [],
+      image: apiImages[0] || (local ? local.image : "assets/fleet-suv.jpg"),
+      images: apiImages.length ? apiImages : (local ? local.images : []),
       features: local ? local.features : [],
       specs: local ? local.specs : {},
       blurb: local ? local.blurb : "",
