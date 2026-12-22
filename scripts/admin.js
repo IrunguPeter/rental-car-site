@@ -890,7 +890,7 @@
   }
 
   async function uploadFileToCloudinary(file) {
-    const sign = await api("/cloudinary-sign", {
+    const sign = await api("/vehicles?action=sign-upload", {
       method: "POST",
       body: JSON.stringify({}),
     });
