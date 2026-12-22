@@ -2,14 +2,14 @@
 version: 1
 slug: "index-html"
 primary_target: "index.html"
-related_targets: ["vehicle.html"]
+related_targets: []
 ---
 
 # Surface brief — Arise n shine rentals
 
 ## Scope
 
-Whole public site: homepage (`index.html`) and vehicle detail page (`vehicle.html`). Admin dashboard and API behavior preserved as-is; the user is open to a better contact/lead capture system but no change is committed yet.
+Public homepage (`index.html`). Admin dashboard and API behavior preserved as-is; the user is open to a better contact/lead capture system but no change is committed yet.
 
 ## Mode
 
@@ -41,8 +41,8 @@ Real fleet (Toyota Vitz KSh 2,500/day; Nissan Tiida KSh 3,800/day; Toyota RAV4 K
 - **THESIS:** What this category ships, executed impeccably — clean grid, Inter typography, product photography, headline/subcopy/primary-button opening, row of equal cards below. Conventions embraced without irony or smuggled quirk.
 - **OWN-WORLD:** cool neutral ground, Inter typography, gold accent, clean grid, supplied vehicle photography, whitespace-led rhythm.
 - **STORY:** The visitor understands (Nairobi car hire with transparent KSh day rates), believes (free cancellation, unlimited mileage, pickup anywhere including JKIA/Wilson/Westlands/CBD/Karen/Eastleigh/doorstep, human WhatsApp support), and does (checks availability on WhatsApp within seconds of landing).
-- **FIRST VIEWPORT:** eyebrow kicker, bold serif headline "Drive away in style. Choose your ride.", lead subcopy, primary WhatsApp search button + ghost WhatsApp button; then row of equal fleet cards below; split hero on desktop (copy left, product right).
-- **FORM:** split hero, row of equal fleet cards, sections keep steady vertical rhythm, primary action unmistakable, `prefers-reduced-motion` respected, one authored moment not scattered effects.
+- **FIRST VIEWPORT:** brand-led hero, direct headline, short subcopy, fleet + WhatsApp CTAs; search and fleet follow below.
+- **FORM:** photo hero, fleet cards with expandable details, sections keep steady vertical rhythm, primary action unmistakable, `prefers-reduced-motion` respected.
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
 - **Seed:** seed:384eff9518ffbfb0 (re-roll round 1)
 
@@ -53,4 +53,4 @@ Turo, Kayak, Booking.com — credible car-rental/travel products whose craft lev
 ## Open decisions
 
 - Whether contact/lead capture stays in its current form or is reworked.
-- Final asset provenance for hero and fleet imagery.
+- Final asset provenance for hero imagery.

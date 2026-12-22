@@ -5,12 +5,11 @@ Static website for **Arise n shine rentals** — hero, fleet with expandable car
 ## Structure
 
 - `index.html` — the public fleet and customer enquiry page
-- `vehicle.html`, `scripts/vehicle.js` — reusable vehicle detail page and WhatsApp enquiry flow
 - `admin/index.html` — the admin dashboard (see below)
 - `api/leads.js` — validates, stores, lists, and updates customer enquiries; optionally notifies the owner through Resend
 - `styles/style.css`, `styles/admin.css` — site + admin styles (Inter from Google Fonts, with system fallbacks)
-- `scripts/main.js`, `scripts/vehicle.js`, `scripts/admin.js` — site, vehicle detail, and admin behavior
-- `assets/favicon.svg` — favicon
+- `scripts/main.js`, `scripts/admin.js` — site and admin behavior
+- `assets/` — favicon, hero and about photography
 
 ## Admin dashboard (`admin/index.html`)
 
@@ -57,12 +56,11 @@ Set `DATABASE_URL` (or `POSTGRES_URL`) for the Postgres connection. Set `ADMIN_A
 
 ## Images
 
-The five fleet vehicle photos load directly from the Cloudinary URLs supplied for the Vitz, Tiida, RAV4, Prado and Hiace. They are referenced by `scripts/main.js` and `scripts/vehicle.js` rather than copied into the repository. The hero and about-section photography remain in `assets/`.
+The five fleet vehicle photos load directly from the Cloudinary URLs supplied for the Vitz, Tiida, RAV4, Prado and Hiace. They are referenced by `scripts/main.js` rather than copied into the repository. The hero and about-section photography remain in `assets/`.
 
 ## Customer enquiry workflow
 
-- Fleet cards link to vehicle details such as `/vehicle.html?id=toyota-rav4`.
-- Vehicle pages show pricing, specifications, an availability disclaimer, payment-safety copy, and a pre-filled WhatsApp enquiry.
+- Fleet cards open a pre-filled WhatsApp enquiry with the vehicle name and any search dates or pickup location.
 - The admin dashboard includes a lead inbox with status updates and direct WhatsApp follow-up links.
 - The admin dashboard includes a month-by-month booking calendar grouped by vehicle.
 - New leads are stored in Postgres immediately. To email the owner after each submission, configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `LEAD_NOTIFICATION_EMAIL` in the deployment environment. If those variables are not configured, lead capture still works and the lead remains visible in the dashboard.

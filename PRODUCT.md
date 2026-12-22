@@ -24,7 +24,7 @@ Visitors arrive on mobile or desktop, often mid-trip, and expect to WhatsApp the
 
 ## Capabilities and Constraints
 
-Confirmed functionality: five vehicle types with name, type, price per day, features, specs and blurb; homepage hero search form (location, car type, pickup/return dates); fleet grid with expandable detail cards and WhatsApp rent links; services, how-it-works, rental terms, FAQ and contact sections; vehicle detail page with main image, thumbnails, specs, features, description, payment info and related vehicles; mobile booking bar with Call/WhatsApp/View cars; sticky header with nav, phone and WhatsApp actions; scroll-reveal and hero entrance motion respecting prefers-reduced-motion.
+Confirmed functionality: five vehicle types with name, type, price per day, features, specs and blurb; homepage hero search form (location, car type, pickup/return dates); fleet grid with expandable detail cards and WhatsApp rent links; services, how-it-works, rental terms, FAQ and contact sections; mobile booking bar with Call/WhatsApp/View cars; sticky header with nav, phone and WhatsApp actions; scroll-reveal and hero entrance motion respecting prefers-reduced-motion.
 Constraints: fleet vehicle photos are loaded directly from the supplied Cloudinary URLs; booking and payment happen off-site via WhatsApp/M-Pesa, not on the site; prices are KSh per day; the site is Nairobi-only. M-Pesa Paybill/Till details must be confirmed on WhatsApp before payment.
 
 ## Brand Commitments
@@ -33,7 +33,7 @@ Name: Arise n shine rentals. Keep the existing car mark and use the orange accen
 
 ## Evidence on Hand
 
-index.html (homepage), vehicle.html + scripts/vehicle.js (vehicle detail), admin/index.html + styles/admin.css (admin dashboard), styles/style.css (site styles incl. a transitional editorial theme), scripts/main.js (fleet, search, contact form, cursor), assets/ (favicon, hero and fleet images, gradients as placeholders), plan.md (editorial redesign direction), reference-notes.md (DevStudio and Sakanya visual references), README.md (structure, admin roles, auth, production config, image placeholder note).
+index.html (homepage), admin/index.html + styles/admin.css (admin dashboard), styles/style.css (site styles), scripts/main.js (fleet, search, contact form), assets/ (favicon, hero and about photography), README.md (structure, admin roles, auth, production config).
 
 ## Product Principles
 

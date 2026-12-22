@@ -50,10 +50,6 @@ The site follows the Nairobi dusk design in commit `532a3c7`: full-bleed vehicle
 - **Help:** Native FAQ disclosures, about section and contact form.
 - **Footer:** Dark ground with company and service links. Mobile has fixed call, WhatsApp and fleet actions.
 
-## Vehicle detail
-
-Show the selected vehicle's image, type, KSh/day rate, specifications, features, description, booking availability, payment guidance and related vehicles. The primary action starts a WhatsApp conversation with the vehicle and selected dates.
-
 ## Motion and interaction
 
 - The hero photo has a slow drift; hero copy and `.reveal` sections enter once.
@@ -65,5 +61,5 @@ Show the selected vehicle's image, type, KSh/day rate, specifications, features,
 ## Image sources
 
 - Hero and about photography remain in `assets/`.
-- Fleet images use the Cloudinary URLs supplied by the business and are referenced directly from `scripts/main.js` and `scripts/vehicle.js`; do not copy them into the repository.
+- Fleet images use the Cloudinary URLs supplied by the business and are referenced directly from `scripts/main.js`; do not copy them into the repository.
 - Preserve descriptive alt text and lazy-load below-fold vehicle images.

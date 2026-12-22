@@ -76,9 +76,13 @@
     }
   }
 
+  function whatsappUrl(message) {
+    return "https://wa.me/254722461400?text=" + encodeURIComponent(message);
+  }
+
   function updateWhatsAppLinks(message) {
-    const url = "https://wa.me/254722461400?text=" + encodeURIComponent(message);
-    document.querySelectorAll('a[href^="https://wa.me/254722461400"]').forEach((link) => {
+    const url = whatsappUrl(message);
+    document.querySelectorAll('a[href^="https://wa.me/254722461400"]:not(.card-rent)').forEach((link) => {
       link.href = url;
     });
   }
@@ -110,7 +114,7 @@
     const apiImages = Array.isArray(vehicle.images)
       ? vehicle.images.filter((u) => typeof u === "string" && u.startsWith("https://"))
       : [];
-    const cardImage = apiImages[0] || VEHICLE_IMAGES[vehicleSlug] || meta.image || "assets/fleet-suv.jpg";
+    const cardImage = apiImages[0] || VEHICLE_IMAGES[vehicleSlug] || VEHICLE_IMAGES["toyota-rav4"];
     const article = document.createElement("article");
     article.className = "car-card reveal" + (isBooked ? " is-booked" : "");
     article.dataset.card = type;
@@ -184,13 +188,15 @@
     toggleBtn.textContent = "Details";
     const rentLink = document.createElement("a");
     rentLink.className = "card-rent btn btn-primary" + (isBooked ? " btn-disabled" : "");
-    rentLink.href = "vehicle.html?id=" + vehicleSlug;
+    rentLink.href = whatsappUrl("Hi, I’m interested in the " + vehicleName + ". Kindly confirm if it’s still available before I proceed. Thank you!");
+    rentLink.target = "_blank";
+    rentLink.rel = "noopener noreferrer";
     rentLink.dataset.car = vehicleName;
     rentLink.dataset.price = priceLabel;
-    rentLink.textContent = isBooked ? "Already booked" : "Check Availability on WhatsApp";
+    rentLink.textContent = isBooked ? "Already booked" : "Check availability on WhatsApp";
     if (isBooked) {
-      rentLink.style.opacity = "0.6";
-      rentLink.style.pointerEvents = "none";
+      rentLink.setAttribute("aria-disabled", "true");
+      rentLink.tabIndex = -1;
     }
     actions.append(toggleBtn, rentLink);
 
@@ -216,6 +222,10 @@
 
     root.querySelectorAll(".card-rent").forEach((link) => {
       link.addEventListener("click", (e) => {
+        if (link.classList.contains("btn-disabled")) {
+          e.preventDefault();
+          return;
+        }
         const car = link.getAttribute("data-car") || "vehicle";
         const pickup = byId("pickup") ? byId("pickup").value.trim() : "";
         const ret = byId("return") ? byId("return").value.trim() : "";
@@ -242,16 +252,8 @@
         parts.push("Kindly confirm if it’s still available before I proceed. Thank you!");
         const message = parts.join(" ");
 
-        const href = link.getAttribute("href") || ("vehicle.html?id=" + slugify(car));
-        const qs = [];
-        if (pickup) qs.push("pickup=" + encodeURIComponent(pickup));
-        if (ret) qs.push("return=" + encodeURIComponent(ret));
-        if (location) qs.push("location=" + encodeURIComponent(location));
-        const finalHref = href + (href.includes("?") ? "&" : "?") + qs.join("&");
-        link.href = finalHref;
-
+        link.href = whatsappUrl(message);
         link.setAttribute("aria-label", "Check availability for " + car + " on WhatsApp");
-        link.dataset.message = message;
       });
     });
   }
@@ -485,54 +487,6 @@
         });
     });
   }
-
-  // ---------- Custom cursor follower ----------
-  (function initCursor() {
-    const dot = document.querySelector(".cursor-dot");
-    const outline = document.querySelector(".cursor-outline");
-    if (!dot || !outline) return;
-
-    let mouse = { x: 0, y: 0 };
-    let pos = { x: 0, y: 0 };
-    let speed = 0.18; // lag factor for the outline (lower = more lag)
-
-    // Interactive elements that trigger the hover state
-    const hoverables = document.querySelectorAll(
-      "a, button, .filter-chip, .car-card, .card-toggle, .card-rent, input, select, textarea"
-    );
-
-    function setCursorPosition(el, x, y) {
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-    }
-
-    window.addEventListener("mousemove", (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      setCursorPosition(dot, mouse.x, mouse.y);
-    });
-
-    // Smooth lag for the outline using requestAnimationFrame
-    function animate() {
-      const dx = mouse.x - pos.x;
-      const dy = mouse.y - pos.y;
-      pos.x += dx * speed;
-      pos.y += dy * speed;
-      setCursorPosition(outline, pos.x, pos.y);
-      requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-
-    // Hover state toggling
-    hoverables.forEach((el) => {
-      el.addEventListener("mouseenter", () => {
-        document.body.classList.add("cursor-hover");
-      });
-      el.addEventListener("mouseleave", () => {
-        document.body.classList.remove("cursor-hover");
-      });
-    });
-  })();
 
   loadFleet();
 })();

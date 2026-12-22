@@ -1,7 +1,7 @@
 {
   "world": "canon",
   "name": "Arise n shine rentals — category standard",
-  "surface": "index.html + vehicle.html",
+  "surface": "index.html",
   "mode": "persuade",
   "seed": "384eff9518ffbfb0",
   "quality_bar": ["Turo", "Kayak", "Booking.com"],
