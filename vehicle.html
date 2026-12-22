@@ -52,7 +52,7 @@
   </header>
 
   <!-- Breadcrumb -->
-  <nav class="breadcrumb" style="margin: 1rem 0 1.5rem; font-size: 0.85rem; color: var(--slate);">
+  <nav class="breadcrumb" style="margin: 1.5rem 0 2rem; font-size: 0.85rem; color: var(--muted);">
     <a href="./" style="color:var(--ink); text-decoration: none;">Home</a>
     <span style="color:var(--muted); margin: 0 0.4rem;">›</span>
     <a href="./#fleet" style="color:var(--ink); text-decoration: none;">Fleet</a>
@@ -62,7 +62,7 @@
 
   <!-- Vehicle Detail -->
   <main class="container" style="padding-bottom: 4rem;">
-    <article class="vehicle-detail" id="vehicle-detail">
+    <article class="vehicle-detail reveal" id="vehicle-detail">
       <!-- Loading state -->
       <div id="vehicle-loading" style="text-align:center; padding: 4rem 2rem; color: var(--slate);">
         <p style="font-size: 1.1rem;">Loading vehicle details…</p>
@@ -139,16 +139,16 @@
             </div>
           </div>
         </div>
+
+        <!-- Related vehicles -->
+        <section class="related-vehicles" id="related-vehicles">
+          <h2 style="margin-bottom: 1rem;">Other vehicles you might like</h2>
+          <div class="related-grid" id="related-grid">
+            <!-- Related cards injected by JS -->
+          </div>
+        </section>
       </div>
     </article>
-
-    <!-- Related vehicles -->
-    <section class="related-vehicles" id="related-vehicles">
-      <h2 style="margin-bottom: 1rem;">Other vehicles you might like</h2>
-      <div class="related-grid" id="related-grid">
-        <!-- Related cards injected by JS -->
-      </div>
-    </section>
   </main>
 
   <!-- Footer -->

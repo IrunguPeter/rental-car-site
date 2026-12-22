@@ -1,0 +1,43 @@
+{
+  "world": "canon",
+  "name": "Arise n shine rides Car Rental — category standard",
+  "surface": "index.html + vehicle.html",
+  "mode": "persuade",
+  "seed": "384eff9518ffbfb0",
+  "quality_bar": ["Turo", "Kayak", "Booking.com"],
+  "tokens": {
+    "color": {
+      "paper": "#faf7f3",
+      "white": "#ffffff",
+      "ink": "#141414",
+      "ink-2": "#202020",
+      "slate": "#62645f",
+      "muted": "#8a8a8a",
+      "line": "#dedbd3",
+      "accent": "#2563eb",
+      "accent-dark": "#1d4ed8",
+      "accent-soft": "#eef3fb"
+    },
+    "type": {
+      "display": "DM Serif Display",
+      "body": "Inter"
+    },
+    "radius": { "standard": "12px", "large": "20px" }
+  },
+  "motion": {
+    "hero_entrance": "staggered fade + translateY(24px), cubic-bezier(.2,.8,.2,1)",
+    "scroll_reveal": "fade + translateY(22px) via IntersectionObserver, staggered 70-350ms",
+    "card_hover": "lift translateY(-4px) + image scale 1.05x",
+    "button_press": "crisp offset shadow translate(2px, 2px)",
+    "reduced_motion": "all animations/transitions reduced to 0.01ms"
+  },
+  "craft_floor": {
+    "contrast": "body >=4.5:1, large >=3:1 (detector-verified)",
+    "depth": "shadows carry offset + soft blur",
+    "spacing": "more space above heading than below",
+    "type": "display <=6rem, tracking >=-0.04em",
+    "motion": "one authored moment, not scattered effects",
+    "states": "hover, focus, press present",
+    "copy": "product language only"
+  }
+}
