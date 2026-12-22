@@ -65,6 +65,26 @@
         <div class="stats" id="stats-grid"></div>
       </section>
 
+      <section class="admin-section" id="leads-section">
+        <h2>Lead inbox</h2>
+        <p class="admin-sub">New website enquiries to follow up before confirming availability or payment.</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Received</th><th>Customer</th><th>Contact</th><th>Enquiry</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="leads-empty" hidden>No website enquiries yet.</p>
+      </section>
+
+      <section class="admin-section" id="calendar-section">
+        <div class="section-heading-row">
+          <div><h2>Booking calendar</h2><p class="admin-sub">See which vehicle is booked on each day. Availability is still confirmed manually on WhatsApp.</p></div>
+          <label class="month-picker"><span>Month</span><input type="month" id="calendar-month" /></label>
+        </div>
+        <div class="booking-calendar-wrap" id="booking-calendar"></div>
+      </section>
+
       <section class="admin-section" id="vehicles-section">
         <h2>Vehicle status</h2>
         <p class="admin-sub">Which vehicles are rented right now and which are available.</p>

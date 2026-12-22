@@ -4,11 +4,12 @@ Static website for the fictional rental car company **Arise n shine rides Car Re
 
 ## Structure
 
-- `index.html` — the main site (single page)
+- `index.html` — the public fleet and customer enquiry page
+- `vehicle.html`, `scripts/vehicle.js` — reusable vehicle detail page and WhatsApp enquiry flow
 - `admin/index.html` — the admin dashboard (see below)
-- `api/leads.js` — validates and stores customer enquiries in Postgres
+- `api/leads.js` — validates, stores, lists, and updates customer enquiries; optionally notifies the owner through Resend
 - `styles/style.css`, `styles/admin.css` — site + admin styles (Space Grotesk + Inter from Google Fonts, fall back to system fonts)
-- `scripts/main.js`, `scripts/admin.js` — site + admin behavior
+- `scripts/main.js`, `scripts/vehicle.js`, `scripts/admin.js` — site, vehicle detail, and admin behavior
 - `assets/favicon.svg` — favicon
 
 ## Admin dashboard (`admin/index.html`)
@@ -57,3 +58,13 @@ Set `DATABASE_URL` (or `POSTGRES_URL`) for the Postgres connection. Set `ADMIN_A
 ## Images
 
 Car photos were planned as generated assets, but the image tool returned "Invalid credential" errors in this session, so the site uses clean gradient placeholders with car emoji (economy 🚗, midsize 🚘, SUV 🚙, luxury 🚕, minivan 🚐, hero 🚘). Replace the `card-img` / `hero-car` / `about-img` placeholder blocks with `<img>` tags to add real photos.
+
+## Customer enquiry workflow
+
+- Fleet cards link to clean vehicle pages such as `/vehicles/toyota-rav4`.
+- Vehicle pages show pricing, specifications, an availability disclaimer, payment-safety copy, and a pre-filled WhatsApp enquiry.
+- The admin dashboard includes a lead inbox with status updates and direct WhatsApp follow-up links.
+- The admin dashboard includes a month-by-month booking calendar grouped by vehicle.
+- New leads are stored in Postgres immediately. To email the owner after each submission, configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `LEAD_NOTIFICATION_EMAIL` in the deployment environment. If those variables are not configured, lead capture still works and the lead remains visible in the dashboard.
+
+Payment details should only be published after the business supplies the verified M-Pesa Paybill or Till number. Until then, the site instructs customers to confirm availability and payment details on WhatsApp before sending money.

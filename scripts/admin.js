@@ -9,7 +9,9 @@
   let vehicles = [];
   let bookings = [];
   let invoices = [];
+  let leads = [];
   let currentUser = null;
+  let calendarMonth = "";
 
   // ---------- API helpers ----------
   async function api(path, opts = {}) {
@@ -52,6 +54,7 @@
     const isAdmin = user.role === "admin";
     document.querySelectorAll(".admin-only").forEach((el) => { el.hidden = !isAdmin; });
 
+    loadLeads();
     if (isAdmin) {
       loadUsers();
       loadActivity();
@@ -143,6 +146,49 @@
   async function deleteInvoice(id) {
     await api("/invoices?id=" + id, { method: "DELETE" });
     invoices = invoices.filter((x) => x.id !== id);
+  }
+
+  // ---------- Leads ----------
+  async function loadLeads() {
+    try {
+      leads = await api("/leads");
+      renderLeads();
+    } catch (err) { toast(err.message); }
+  }
+
+  async function updateLeadStatus(lead, status) {
+    try {
+      const updated = await api("/leads?id=" + lead.id, { method: "PATCH", body: JSON.stringify({ status }) });
+      const index = leads.findIndex((item) => item.id === updated.id);
+      if (index >= 0) leads[index] = updated;
+      renderLeads();
+      toast("Lead marked " + status + ".");
+    } catch (err) { toast(err.message); }
+  }
+
+  function renderLeads() {
+    const tbody = byId("leads-tbody");
+    const empty = byId("leads-empty");
+    if (!tbody || !empty) return;
+    tbody.innerHTML = "";
+    empty.hidden = leads.length > 0;
+    leads.forEach((lead) => {
+      const row = document.createElement("tr");
+      const received = document.createElement("td"); received.textContent = fmtStamp(lead.created_at);
+      const customer = document.createElement("td"); customer.textContent = lead.name || "—";
+      const contact = document.createElement("td"); contact.className = "lead-contact";
+      const phone = document.createElement("a"); phone.href = "tel:" + lead.phone; phone.textContent = lead.phone;
+      contact.appendChild(phone);
+      if (lead.email) { const email = document.createElement("a"); email.href = "mailto:" + lead.email; email.textContent = lead.email; contact.appendChild(email); }
+      const message = document.createElement("td"); message.className = "lead-message"; message.textContent = lead.message || "—";
+      const status = document.createElement("td");
+      const select = document.createElement("select"); select.className = "lead-status-select";
+      ["new", "contacted", "converted", "closed"].forEach((value) => { const option = document.createElement("option"); option.value = value; option.textContent = value.charAt(0).toUpperCase() + value.slice(1); option.selected = value === lead.status; select.appendChild(option); });
+      select.addEventListener("change", () => updateLeadStatus(lead, select.value)); status.appendChild(select);
+      const actions = document.createElement("td");
+      const wa = document.createElement("a"); wa.className = "btn small settle"; wa.href = "https://wa.me/" + String(lead.phone).replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent("Hi " + lead.name + ", this is Arise n shine rides. We received your vehicle enquiry and are checking availability."); wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "WhatsApp"; actions.appendChild(wa);
+      row.append(received, customer, contact, message, status, actions); tbody.appendChild(row);
+    });
   }
 
   // ---------- Team & activity ----------
@@ -644,7 +690,36 @@
     });
   }
 
+  function renderCalendar() {
+    const wrap = byId("booking-calendar");
+    if (!wrap) return;
+    const month = calendarMonth || todayStr().slice(0, 7);
+    const [year, monthNum] = month.split("-").map(Number);
+    const days = new Date(year, monthNum, 0).getDate();
+    const today = todayStr();
+    const table = document.createElement("table"); table.className = "booking-calendar";
+    const head = document.createElement("tr");
+    const vehicleHead = document.createElement("th"); vehicleHead.className = "calendar-vehicle"; vehicleHead.textContent = "Vehicle"; head.appendChild(vehicleHead);
+    for (let day = 1; day <= days; day++) { const th = document.createElement("th"); th.className = "calendar-day"; const date = month + "-" + String(day).padStart(2, "0"); th.textContent = day; if (date === today) th.classList.add("is-today"); head.appendChild(th); }
+    table.appendChild(head);
+    vehicles.filter((v) => v.status !== "archived").forEach((vehicle) => {
+      const row = document.createElement("tr"); const name = document.createElement("td"); name.className = "calendar-vehicle"; name.textContent = vehicle.name; row.appendChild(name);
+      for (let day = 1; day <= days; day++) {
+        const date = month + "-" + String(day).padStart(2, "0"); const cell = document.createElement("td"); cell.className = "calendar-day";
+        const booking = bookings.find((b) => Number(b.vehicle_id) === Number(vehicle.id) && !["cancelled", "completed"].includes(b.status) && b.start_date <= date && b.end_date >= date);
+        if (booking) { cell.classList.add("booked"); cell.title = (booking.customer_name || "Booking") + " · " + fmtDate(booking.start_date) + " to " + fmtDate(booking.end_date); cell.textContent = "•"; if (booking.start_date === date) cell.classList.add("booked-start"); if (booking.end_date === date) cell.classList.add("booked-end"); }
+        else if (date === today) cell.classList.add("is-today");
+        row.appendChild(cell);
+      }
+      table.appendChild(row);
+    });
+    wrap.innerHTML = ""; wrap.appendChild(table);
+    const legend = document.createElement("p"); legend.className = "calendar-legend"; legend.textContent = "● Booked · Gold edge marks the booking start/end · Today is highlighted"; wrap.appendChild(legend);
+  }
+
   function renderAll() {
+    renderCalendar();
+    renderLeads();
     renderStats();
     renderVehicleGrid();
     renderBookingVehicleOptions();
@@ -704,6 +779,7 @@
       } else {
         invoices = [];
       }
+      await loadLeads();
       renderAll();
       initialized = true;
     } catch (err) {
@@ -987,6 +1063,14 @@
       toast(err.message);
     }
   });
+
+  // ---------- Calendar ----------
+  const calendarMonthInput = byId("calendar-month");
+  if (calendarMonthInput) {
+    calendarMonth = todayStr().slice(0, 7);
+    calendarMonthInput.value = calendarMonth;
+    calendarMonthInput.addEventListener("change", () => { calendarMonth = calendarMonthInput.value || todayStr().slice(0, 7); renderCalendar(); });
+  }
 
   // ---------- Boot ----------
   setBookingDefaults();

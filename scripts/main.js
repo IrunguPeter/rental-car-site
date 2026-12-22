@@ -53,6 +53,10 @@
     return String(type || "economy").toLowerCase().trim();
   }
 
+  function slugify(value) {
+    return String(value || "vehicle").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
   function formatPrice(price) {
     const n = Number(price) || 0;
     return "KSh " + n.toLocaleString("en-KE");
@@ -153,10 +157,10 @@
     toggleBtn.textContent = "Details";
     const rentLink = document.createElement("a");
     rentLink.className = "card-rent btn btn-primary";
-    rentLink.href = "#contact";
+    rentLink.href = "/vehicles/" + slugify(vehicleName);
     rentLink.dataset.car = vehicleName;
     rentLink.dataset.price = priceLabel;
-    rentLink.textContent = "Rent this car";
+    rentLink.textContent = "Check availability";
     actions.append(toggleBtn, rentLink);
 
     cardBody.append(title, price, featuresList, details, actions);
@@ -177,20 +181,12 @@
     });
 
     root.querySelectorAll(".card-rent").forEach((link) => {
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        const car = link.getAttribute("data-car") || "";
-        const price = link.getAttribute("data-price") || "";
-        const message =
-          "I’d like to rent the " + car + " (" + price + "/day) in Nairobi. Please share availability and booking steps.";
-        updateWhatsAppLinks(message);
-        const textarea = byId("contact-message");
-        if (textarea) {
-          textarea.value = message;
-          textarea.focus();
-        }
-        const contact = byId("contact");
-        if (contact) contact.scrollIntoView({ behavior: "smooth", block: "center" });
+      link.addEventListener("click", () => {
+        const car = link.getAttribute("data-car") || "vehicle";
+        const message = "Hi, I’m interested in the " + car + " for [dates]. Kindly confirm if it’s available. Pickup location: [location].";
+        link.href = "/vehicles/" + slugify(car);
+        link.setAttribute("aria-label", "Check availability for " + car + " on WhatsApp");
+        link.dataset.message = message;
       });
     });
   }
@@ -393,7 +389,7 @@
         .then(async (response) => {
           const result = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(result.error || "Unable to send enquiry");
-          status.textContent = "Thanks, " + data.name + "! We’ll contact you shortly on WhatsApp or phone.";
+          status.textContent = "Thanks, " + data.name + "! Your enquiry is in. We’ll contact you shortly to confirm availability before any payment.";
           contactForm.reset();
         })
         .catch((error) => {

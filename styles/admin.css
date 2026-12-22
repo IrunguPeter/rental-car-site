@@ -684,3 +684,25 @@ textarea:focus-visible {
   }
   .admin-back { display: none; }
 }
+
+/* Lead inbox and booking calendar */
+.section-heading-row { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.month-picker { display: flex; flex-direction: column; gap: .35rem; min-width: 150px; }
+.month-picker span { color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.month-picker input { min-height: 42px; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+.lead-message { min-width: 240px; max-width: 420px; color: var(--slate); white-space: pre-wrap; }
+.lead-contact { display: grid; gap: .2rem; }
+.lead-contact a { color: var(--gold-deep); font-weight: 700; }
+.lead-status-select { min-height: 36px; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 7px; background: var(--white); font-size: .8rem; }
+.booking-calendar-wrap { overflow-x: auto; margin-top: 1rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 8px 24px rgba(10, 22, 40, .04); }
+.booking-calendar { min-width: 760px; width: 100%; border-collapse: collapse; }
+.booking-calendar th, .booking-calendar td { padding: .5rem .35rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; font-size: .72rem; }
+.booking-calendar th { color: var(--muted); background: rgba(238, 241, 244, .65); font-weight: 800; }
+.booking-calendar .calendar-vehicle { position: sticky; left: 0; z-index: 1; min-width: 150px; padding-left: .75rem; background: var(--white); text-align: left; font-weight: 800; }
+.booking-calendar .calendar-day { min-width: 34px; }
+.booking-calendar .calendar-day.is-today { color: var(--gold-deep); background: var(--gold-soft); }
+.booking-calendar .booked { color: var(--white); background: var(--teal); font-weight: 800; }
+.booking-calendar .booked-start { border-left: 3px solid var(--gold); }
+.booking-calendar .booked-end { border-right: 3px solid var(--gold); }
+.calendar-legend { padding: .75rem; color: var(--slate); font-size: .8rem; }
+@media (max-width: 640px) { .lead-message { min-width: 180px; } }

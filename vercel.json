@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/vehicles/:slug", "destination": "/vehicle.html?slug=:slug" }
+  ],
   "headers": [
     {
       "source": "/admin/:path*",

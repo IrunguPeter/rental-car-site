@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vehicle hire Nairobi | Arise n shine rides</title>
+  <meta name="description" content="Check vehicle details, daily KSh pricing and availability for car hire in Nairobi with Arise n shine rides." />
+  <link rel="icon" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="/styles/style.css" />
+</head>
+<body>
+  <header class="site-header scrolled">
+    <div class="header-inner container">
+      <a class="logo" href="index.html" aria-label="Arise n shine rides Car Rental Nairobi">
+        <svg class="logo-mark" aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><path fill="currentColor" d="M6 12v8.5l3.6-3.1a1.5 1.5 0 0 1 1.8.2L13 21.5h4l2.6-3.9a1.5 1.5 0 0 1 1.8-.2L25 20.5V12z"/><circle cx="8.5" cy="22.5" r="1.8" fill="#d4a017"/><circle cx="23.5" cy="22.5" r="1.8" fill="#d4a017"/></svg>
+        <span class="logo-word">Arise n shine rides</span>
+      </a>
+      <div class="header-actions">
+        <a class="phone-link" href="tel:+254722461400">+254 722 461 400</a>
+        <a class="btn btn-primary" href="index.html#fleet">View fleet</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="vehicle-detail" id="vehicle-detail" aria-live="polite">
+      <div class="container vehicle-detail-loading" id="vehicle-loading">Loading vehicle details…</div>
+      <div class="container vehicle-detail-layout" id="vehicle-content" hidden>
+        <div>
+          <a class="back-link" href="index.html#fleet">← Back to the fleet</a>
+          <div class="vehicle-detail-media"><img id="vehicle-image" alt="" /></div>
+        </div>
+        <div class="vehicle-detail-copy">
+          <p class="eyebrow" id="vehicle-tag"></p>
+          <h1 id="vehicle-name"></h1>
+          <p class="vehicle-detail-price"><strong id="vehicle-price"></strong> <span>/ day</span></p>
+          <p class="vehicle-detail-blurb" id="vehicle-blurb"></p>
+          <dl class="vehicle-specs" id="vehicle-specs"></dl>
+          <div class="availability-note">
+            <strong>Kindly confirm availability</strong>
+            <p>Availability is subject to confirmation. WhatsApp us to confirm the vehicle is still available before making any payment.</p>
+          </div>
+          <a class="btn btn-primary vehicle-whatsapp" id="vehicle-whatsapp" href="#">Check availability on WhatsApp</a>
+          <p class="payment-note"><strong>Payment safety:</strong> Do not make payment until vehicle availability and booking details have been confirmed on WhatsApp.</p>
+          <p class="vehicle-zones"><strong>Pickup and delivery:</strong> JKIA, Wilson Airport, Westlands, Nairobi CBD and selected doorstep locations.</p>
+        </div>
+      </div>
+      <div class="container vehicle-error" id="vehicle-error" hidden>
+        <h1>Vehicle not found</h1>
+        <p>Choose another vehicle from our current fleet.</p>
+        <a class="btn btn-primary" href="index.html#fleet">View the fleet</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© 2026 Arise n shine rides Car Rental Nairobi</span><a href="index.html#contact">Contact us</a></div></div></footer>
+  <script src="/scripts/vehicle.js"></script>
+</body>
+</html>
