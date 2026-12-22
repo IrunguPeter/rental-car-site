@@ -1,4 +1,4 @@
--- Aurora Car Rental — Vercel Postgres schema
+-- Arise n shine rides Car Rental — Vercel Postgres schema
 -- Run this against your Vercel Postgres database to create tables.
 
 CREATE TABLE IF NOT EXISTS vehicles (

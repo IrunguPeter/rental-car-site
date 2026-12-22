@@ -1,6 +1,6 @@
-# Aurora Car Rental
+# Arise n shine rides Car Rental
 
-Static website for the fictional rental car company **Aurora Car Rental** — hero, features, fleet with expandable car cards, services, testimonials carousel, FAQ, contact form and footer.
+Static website for the fictional rental car company **Arise n shine rides Car Rental** — hero, features, fleet with expandable car cards, services, testimonials carousel, FAQ, contact form and footer.
 
 ## Structure
 

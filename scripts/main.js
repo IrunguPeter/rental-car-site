@@ -348,7 +348,7 @@
 
       const selectedLabel = match ? match.dataset.name || match.querySelector("h3")?.textContent : "a car";
       updateWhatsAppLinks(
-        "Hi Aurora, I’d like to check availability for " +
+        "Hi Arise n shine rides, I’d like to check availability for " +
           selectedLabel +
           " from " +
           pickup +
