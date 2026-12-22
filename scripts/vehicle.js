@@ -368,6 +368,23 @@
       headerWa.href = buildWhatsAppUrl(vehicle, params);
     }
 
+    // Availability state: block WhatsApp if already booked for selected dates
+    if (vehicle.isBooked) {
+      [waBtn, mobileWaBar, mobileWaLink, headerWa].forEach((el) => {
+        if (el) {
+          el.style.opacity = "0.6";
+          el.style.pointerEvents = "none";
+        }
+      });
+      if (waBtn) waBtn.textContent = "Already booked for your dates";
+      const notice = byId("vehicle-availability-notice");
+      if (notice) {
+        notice.innerHTML = '<strong style="color:var(--danger);">Already booked.</strong> This vehicle is not available for your selected dates. Kindly WhatsApp us to check alternative vehicles or different dates.';
+        notice.style.background = "var(--danger-soft)";
+        notice.style.borderColor = "var(--danger)";
+      }
+    }
+
     // Payment info
     const paybillEl = byId("mpesa-paybill");
     const tillEl = byId("mpesa-till");
@@ -466,8 +483,28 @@
       features: local ? local.features : [],
       specs: local ? local.specs : {},
       blurb: local ? local.blurb : "",
-      price: apiVehicle ? apiVehicle.price : (local ? (ALL_VEHICLES.find((v) => v.slug === slugParam) || {}).price || 0 : 0)
+      price: apiVehicle ? apiVehicle.price : (local ? (ALL_VEHICLES.find((v) => v.slug === slugParam) || {}).price || 0 : 0),
+      apiId: apiVehicle ? apiVehicle.id : null,
+      isBooked: false
     };
+
+    // Check availability for selected dates
+    if (params.pickup && params.return && vehicle.apiId) {
+      try {
+        const availResponse = await fetch(
+          "/api/availability?start_date=" + encodeURIComponent(params.pickup) +
+          "&end_date=" + encodeURIComponent(params.return)
+        );
+        if (availResponse.ok) {
+          const availData = await availResponse.json();
+          if (Array.isArray(availData.booked_vehicle_ids)) {
+            vehicle.isBooked = availData.booked_vehicle_ids.includes(vehicle.apiId);
+          }
+        }
+      } catch (_) {
+        // Availability check failed, proceed without blocking
+      }
+    }
 
     renderVehicle(vehicle, params);
   }

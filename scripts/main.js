@@ -52,6 +52,8 @@
     { id: "minivan", name: "Toyota Hiace", type: "Minivan", price: 8500 }
   ];
 
+  let bookedVehicleIds = [];
+
   function normalizeType(type) {
     return String(type || "economy").toLowerCase().trim();
   }
@@ -63,6 +65,20 @@
   function formatPrice(price) {
     const n = Number(price) || 0;
     return "KSh " + n.toLocaleString("en-KE");
+  }
+
+  async function fetchAvailability(startDate, endDate) {
+    try {
+      const response = await fetch(
+        "/api/availability?start_date=" + encodeURIComponent(startDate) +
+        "&end_date=" + encodeURIComponent(endDate)
+      );
+      if (!response.ok) return [];
+      const data = await response.json();
+      return Array.isArray(data.booked_vehicle_ids) ? data.booked_vehicle_ids : [];
+    } catch (_) {
+      return [];
+    }
   }
 
   function updateWhatsAppLinks(message) {
@@ -88,17 +104,20 @@
     return TYPE_META[normalizeType(type)] || TYPE_META.economy;
   }
 
-  function buildCard(vehicle) {
+  function buildCard(vehicle, bookedIds) {
     const type = normalizeType(vehicle.type);
     const meta = metaFor(type);
     const vehicleName = String(vehicle.name || "Vehicle");
     const vehicleSlug = slugify(vehicleName);
+    const vehicleId = String(vehicle.id || vehicleSlug);
     const priceLabel = formatPrice(vehicle.price);
+    const isBooked = bookedIds.includes(vehicleId);
     const cardImage = VEHICLE_IMAGES[vehicleSlug] || meta.image || "assets/fleet-suv.jpg";
     const article = document.createElement("article");
-    article.className = "car-card reveal";
+    article.className = "car-card reveal" + (isBooked ? " is-booked" : "");
     article.dataset.card = type;
     article.dataset.name = vehicleName;
+    article.dataset.id = vehicleId;
 
     const cardImg = document.createElement("div");
     cardImg.className = "card-img";
@@ -110,8 +129,26 @@
     img.loading = "lazy";
     const badge = document.createElement("span");
     badge.className = "card-badge";
-    badge.textContent = meta.tag;
+    badge.textContent = isBooked ? "Already booked" : meta.tag;
+    badge.style.background = isBooked ? "var(--danger-soft)" : "rgba(248, 250, 251, .92)";
+    badge.style.color = isBooked ? "var(--danger)" : "var(--ink)";
     cardImg.append(img, badge);
+
+    const bookedOverlay = document.createElement("div");
+    bookedOverlay.className = "card-booked-overlay";
+    bookedOverlay.style.position = "absolute";
+    bookedOverlay.style.top = "1rem";
+    bookedOverlay.style.right = "1rem";
+    bookedOverlay.style.zIndex = "10";
+    bookedOverlay.style.background = "var(--danger)";
+    bookedOverlay.style.color = "#fff";
+    bookedOverlay.style.padding = ".35rem .6rem";
+    bookedOverlay.style.borderRadius = "6px";
+    bookedOverlay.style.fontSize = ".7rem";
+    bookedOverlay.style.fontWeight = "800";
+    bookedOverlay.style.letterSpacing = ".06em";
+    bookedOverlay.textContent = "Already booked for your dates";
+    if (isBooked) cardImg.appendChild(bookedOverlay);
 
     const cardBody = document.createElement("div");
     cardBody.className = "card-body";
@@ -161,11 +198,15 @@
     toggleBtn.type = "button";
     toggleBtn.textContent = "Details";
     const rentLink = document.createElement("a");
-    rentLink.className = "card-rent btn btn-primary";
+    rentLink.className = "card-rent btn btn-primary" + (isBooked ? " btn-disabled" : "");
     rentLink.href = "vehicle.html?id=" + vehicleSlug;
     rentLink.dataset.car = vehicleName;
     rentLink.dataset.price = priceLabel;
-    rentLink.textContent = "Check Availability on WhatsApp";
+    rentLink.textContent = isBooked ? "Already booked" : "Check Availability on WhatsApp";
+    if (isBooked) {
+      rentLink.style.opacity = "0.6";
+      rentLink.style.pointerEvents = "none";
+    }
     actions.append(toggleBtn, rentLink);
 
     cardBody.append(title, price, featuresList, details, actions);
@@ -245,23 +286,30 @@
     scope.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
   }
 
-  function renderFleet(vehicles) {
+  function renderFleet(vehicles, bookedIds) {
     const grid = byId("fleet-grid");
     const status = byId("fleet-status");
     if (!grid) return;
 
     grid.innerHTML = "";
-    vehicles.forEach((v) => grid.appendChild(buildCard(v)));
+    vehicles.forEach((v) => grid.appendChild(buildCard(v, bookedIds || [])));
     bindCardInteractions(grid);
     observeReveals(grid);
 
+    const bookedCount = (bookedIds || []).length;
     if (status) {
-      status.textContent =
-        vehicles.length + " vehicle" + (vehicles.length === 1 ? "" : "s") + " available to enquire.";
+      if (bookedCount > 0) {
+        status.textContent =
+          vehicles.length + " vehicle" + (vehicles.length === 1 ? "" : "s") + " — " +
+          bookedCount + " already booked for your dates.";
+      } else {
+        status.textContent =
+          vehicles.length + " vehicle" + (vehicles.length === 1 ? "" : "s") + " available to enquire.";
+      }
     }
   }
 
-  async function loadFleet() {
+  async function loadFleet(bookedIds) {
     const status = byId("fleet-status");
     if (status) status.textContent = "Loading fleet…";
 
@@ -273,9 +321,9 @@
         (v) => !["archived", "unavailable"].includes(String(v.status || "available").toLowerCase())
       );
       if (!available.length) throw new Error("Empty fleet");
-      renderFleet(available);
+      renderFleet(available, bookedIds);
     } catch (_) {
-      renderFleet(FALLBACK_FLEET);
+      renderFleet(FALLBACK_FLEET, bookedIds);
       if (status) status.textContent = "Showing our core Nairobi fleet.";
     }
   }
@@ -366,6 +414,10 @@
         return;
       }
 
+      // Fetch availability for selected dates and mark booked vehicles
+      bookedVehicleIds = await fetchAvailability(pickup, ret);
+      loadFleet(bookedVehicleIds);
+
       if (filters) {
         const chip = filters.querySelector('[data-filter="' + (carType === "all" ? "all" : carType) + '"]')
           || filters.querySelector('[data-filter="all"]');
@@ -390,7 +442,12 @@
           locationLabel +
           "."
       );
-      toast("Showing " + (carType === "all" ? "available" : carType) + " cars for your dates.");
+      const bookedCount = bookedVehicleIds.length;
+      if (bookedCount > 0) {
+        toast("Showing " + (carType === "all" ? "available" : carType) + " cars — " + bookedCount + " already booked for your dates.");
+      } else {
+        toast("Showing " + (carType === "all" ? "available" : carType) + " cars for your dates.");
+      }
       const fleet = byId("fleet");
       if (fleet) fleet.scrollIntoView({ behavior: "smooth", block: "start" });
     });

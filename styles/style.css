@@ -663,3 +663,23 @@ section { scroll-margin-top: 84px; }
     padding: 0.75rem;
   }
 }
+
+/* ---------- Booked vehicle states ---------- */
+.car-card.is-booked {
+  opacity: 0.7;
+  filter: grayscale(0.4);
+}
+
+.car-card.is-booked .card-badge {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed;
+  background: var(--paper-deep);
+  border-color: var(--line);
+  color: var(--muted);
+}
